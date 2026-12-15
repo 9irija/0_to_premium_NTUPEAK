@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/form";
 import { Alert } from "@/components/ui/feedback";
+import { DictationButton, SpeakTextButton } from "@/components/ui/dictation";
 
 export function VivaAnswer({
   vivaId,
@@ -33,6 +34,7 @@ export function VivaAnswer({
         <CardTitle className="leading-snug" data-testid="viva-question">
           {question}
         </CardTitle>
+        <SpeakTextButton text={question} label="Read the question aloud" />
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <label htmlFor="viva-answer" className="sr-only">
@@ -43,8 +45,15 @@ export function VivaAnswer({
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           className="min-h-32"
-          placeholder="Explain in your own words, with an example if you can."
+          placeholder="Explain in your own words, with an example if you can. You can also speak your answer."
           data-testid="viva-answer"
+        />
+        <DictationButton
+          value={answer}
+          onChange={setAnswer}
+          disabled={pending}
+          showPrivacyNote
+          testId="viva-dictate"
         />
         {error && <Alert tone="bad">{error}</Alert>}
         <Button

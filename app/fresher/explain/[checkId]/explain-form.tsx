@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/form";
 import { Alert, StatusPill } from "@/components/ui/feedback";
+import { DictationButton } from "@/components/ui/dictation";
 
 type Q = {
   id: string;
@@ -62,6 +63,13 @@ export function ExplainForm({ checkId, questions }: { checkId: string; questions
                   onChange={(e) => setDrafts({ ...drafts, [q.id]: e.target.value })}
                   placeholder="In your own words: why, what would break, how you confirmed it…"
                   onPaste={() => setError("Tip: pasted text is detected. Write it in your own words.")}
+                />
+                <DictationButton
+                  value={drafts[q.id] ?? ""}
+                  onChange={(next) => setDrafts((d) => ({ ...d, [q.id]: next }))}
+                  disabled={pending}
+                  label="Explain it out loud"
+                  showPrivacyNote={i === 0}
                 />
                 <Button
                   size="sm"

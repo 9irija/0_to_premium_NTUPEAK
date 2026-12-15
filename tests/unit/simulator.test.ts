@@ -334,3 +334,14 @@ describe("spoken debrief", async () => {
     expect(parts[0]).toContain("provisional");
   });
 });
+
+describe("dictation text joining", async () => {
+  const { appendDictation } = await import("@/lib/hooks/use-dictation");
+  it("capitalises a new sentence and spaces phrases", () => {
+    expect(appendDictation("", "we need excel")).toBe("We need excel");
+    expect(appendDictation("We need excel.", "and pdf too")).toBe("We need excel. And pdf too");
+    expect(appendDictation("We need excel", "for managers")).toBe("We need excel for managers");
+    expect(appendDictation("Hello  ", "  there ")).toBe("Hello there");
+    expect(appendDictation("Keep", "   ")).toBe("Keep");
+  });
+});

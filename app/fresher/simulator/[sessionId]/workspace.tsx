@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { appendDictation, useDictation } from "@/lib/hooks/use-dictation";
+import { DictationButton } from "@/components/ui/dictation";
 import {
   AlertTriangle,
   Bot,
@@ -67,16 +69,6 @@ type Tab = "CLIENT" | "INBOX" | "SENIOR" | "AI";
 
 const fmtClock = (m: number) => `t+${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
-// Minimal typing for the browser Web Speech API (not in TS DOM lib everywhere).
-type SpeechRec = {
-  lang: string;
-  interimResults: boolean;
-  onresult: (e: { results: { 0: { transcript: string } }[] }) => void;
-  onend: () => void;
-  start: () => void;
-  stop: () => void;
-};
-
 export function Workspace(p: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -89,9 +81,8 @@ export function Workspace(p: Props) {
   const [artifactId, setArtifactId] = useState(p.scenario.artifacts[0]?.id ?? "");
   const [line, setLine] = useState<number | null>(null);
   const [comment, setComment] = useState("");
-  const [listening, setListening] = useState(false);
   const [speak, setSpeak] = useState(false);
-  const recRef = useRef<SpeechRec | null>(null);
+  const dictation = useDictation({ onFinal: (t) => setDraft((d) => appendDictation(d, t)) });
   const endRef = useRef<HTMLDivElement>(null);
   const lastSpoken = useRef<string | null>(null);
 
@@ -144,24 +135,6 @@ export function Workspace(p: Props) {
           setEscalateMode(false);
         },
       );
-  }
-
-  function toggleMic() {
-    const W = window as unknown as {
-      SpeechRecognition?: new () => SpeechRec;
-      webkitSpeechRecognition?: new () => SpeechRec;
-    };
-    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    if (!Ctor) return setError("Voice input is not supported in this browser. Text chat works everywhere.");
-    if (listening) return recRef.current?.stop();
-    const rec = new Ctor();
-    rec.lang = "en-US";
-    rec.interimResults = false;
-    rec.onresult = (e) => setDraft((d) => `${d} ${e.results[0]![0].transcript}`.trim());
-    rec.onend = () => setListening(false);
-    recRef.current = rec;
-    setListening(true);
-    rec.start();
   }
 
   const art = p.scenario.artifacts.find((a) => a.id === artifactId);
@@ -332,15 +305,28 @@ export function Workspace(p: Props) {
                   <Button
                     type="button"
                     variant="secondary"
-                    onClick={toggleMic}
-                    aria-label={listening ? "Stop voice input" : "Start voice input"}
-                    aria-pressed={listening}
+                    onClick={dictation.toggle}
+                    aria-label={dictation.listening ? "Stop voice input" : "Speak your message"}
+                    aria-pressed={dictation.listening}
+                    title="Speak your message"
+                    data-testid="chat-dictate"
+                    className={dictation.listening ? "border-bad/30 bg-bad-bg text-bad" : undefined}
                   >
-                    {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+                    {dictation.listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
                   </Button>
                 )}
               </div>
             </form>
+            {(dictation.listening || dictation.interim || dictation.error) && (
+              <p
+                className={`mt-1 text-xs ${dictation.error ? "text-bad" : "italic text-ink-muted"}`}
+                aria-live="polite"
+              >
+                {dictation.error ??
+                  (dictation.interim ||
+                    "Listening… speak, then press the mic again to stop. Edit before sending.")}
+              </p>
+            )}
             {p.voice && tab === "CLIENT" && (
               <button
                 type="button"
@@ -393,6 +379,12 @@ export function Workspace(p: Props) {
                 onChange={(e) => setRestate(e.target.value)}
                 placeholder="To confirm, you need…"
                 data-testid="restate-input"
+              />
+              <DictationButton
+                value={restate}
+                onChange={setRestate}
+                disabled={pending}
+                label="Say it out loud"
               />
               <Button
                 size="sm"
@@ -527,6 +519,12 @@ export function Workspace(p: Props) {
                   disabled={!line}
                   placeholder="What's wrong and why?"
                   data-testid="artifact-comment"
+                />
+                <DictationButton
+                  value={comment}
+                  onChange={setComment}
+                  disabled={!line || pending}
+                  label="Speak your comment"
                 />
                 <Button
                   type="submit"

@@ -37,6 +37,10 @@ The login page has one-click demo buttons. A demo banner lets you switch roles a
 
 Stage A advancement requires all three. Mentors see each fresher's training status on the fresher page.
 
+## Voice
+
+With `NEXT_PUBLIC_FEATURE_VOICE=true`, freshers can **speak their answers instead of typing** in the simulator (client messages, restatement, code-review comments), the viva and the explain-it check. Viva questions and client replies can be read aloud, and so can the debrief. Everything uses the browser's speech features (best in Chrome or Edge), so there's no API cost. Set `NEXT_PUBLIC_SPEECH_LANG` (default `en-US`) to change the recognition language.
+
 ## AI providers
 
 | `LLM_PROVIDER`                    | Key variable                   | Default model                 |
