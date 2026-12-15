@@ -29,10 +29,20 @@ export async function loginAction(_prev: { error?: string } | undefined, formDat
   }
 }
 
-const DEMO: Record<string, [string | undefined, string | undefined]> = {
-  FRESHER: [process.env.DEMO_FRESHER_EMAIL, process.env.DEMO_FRESHER_PASSWORD],
-  MENTOR: [process.env.DEMO_MENTOR_EMAIL, process.env.DEMO_MENTOR_PASSWORD],
-  ADMIN: [process.env.DEMO_ADMIN_EMAIL, process.env.DEMO_ADMIN_PASSWORD],
+/** Synthetic demo logins. Defaults match prisma/seed, so a deploy works without setting DEMO_* vars. */
+const DEMO: Record<string, [string, string]> = {
+  FRESHER: [
+    process.env.DEMO_FRESHER_EMAIL || "linh@zerotopremium.dev",
+    process.env.DEMO_FRESHER_PASSWORD || "linh-demo-123",
+  ],
+  MENTOR: [
+    process.env.DEMO_MENTOR_EMAIL || "minh@zerotopremium.dev",
+    process.env.DEMO_MENTOR_PASSWORD || "minh-demo-123",
+  ],
+  ADMIN: [
+    process.env.DEMO_ADMIN_EMAIL || "admin@zerotopremium.dev",
+    process.env.DEMO_ADMIN_PASSWORD || "admin-demo-123",
+  ],
 };
 
 /** One-click demo sign-in (only when NEXT_PUBLIC_DEMO_MODE=true). */
