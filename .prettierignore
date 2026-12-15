@@ -1,0 +1,6 @@
+node_modules
+.next
+.pglite
+playwright-report
+test-results
+package-lock.json

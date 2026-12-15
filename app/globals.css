@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef5fe;
+  --color-brand-100: #cce3fd;
+  --color-brand-500: #2370cd;
+  --color-brand-600: #1b64be;
+  --color-brand-700: #0f4a96;
+  --color-ink: #191919;
+  --color-ink-muted: #5c5c5c;
+  --color-surface: #ffffff;
+  --color-canvas: #f6f7f9;
+  --color-line: #e3e5e8;
+  /* chart series (validated reference palette) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  /* status (always paired with an icon + label) */
+  --color-good: #0a7d2c;
+  --color-good-bg: #e7f6ec;
+  --color-warn: #a35b00;
+  --color-warn-bg: #fff3e0;
+  --color-bad: #c62828;
+  --color-bad-bg: #fdecec;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+@media print {
+  nav,
+  header,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,60 @@
+"use client";
+
+import { useActionState, useTransition } from "react";
+import { loginAction, demoLoginAction } from "@/lib/actions/auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/form";
+import { Alert } from "@/components/ui/feedback";
+
+export function LoginForm({ demo }: { demo: boolean }) {
+  const [state, action, pending] = useActionState(loginAction, undefined);
+  const [demoPending, startDemo] = useTransition();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sign in</CardTitle>
+        <CardDescription>Use your email and password.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <form action={action} className="flex flex-col gap-4">
+          <Field label="Email" htmlFor="email">
+            <Input id="email" name="email" type="email" autoComplete="email" required />
+          </Field>
+          <Field label="Password" htmlFor="password">
+            <Input id="password" name="password" type="password" autoComplete="current-password" required />
+          </Field>
+          {state?.error && <Alert tone="bad">{state.error}</Alert>}
+          <Button type="submit" disabled={pending}>
+            {pending ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
+        {demo && (
+          <div className="border-t border-line pt-4">
+            <p className="mb-2 text-sm font-medium">Demo accounts (one click)</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {(
+                [
+                  ["FRESHER", "Linh · Fresher"],
+                  ["MENTOR", "Minh · Mentor"],
+                  ["ADMIN", "Admin · PM"],
+                ] as const
+              ).map(([role, label]) => (
+                <Button
+                  key={role}
+                  type="button"
+                  variant="secondary"
+                  disabled={demoPending}
+                  onClick={() => startDemo(() => demoLoginAction(role))}
+                  data-testid={`demo-${role.toLowerCase()}`}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

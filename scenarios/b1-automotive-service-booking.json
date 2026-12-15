@@ -1,0 +1,356 @@
+{
+  "slug": "b1-automotive-service-booking",
+  "version": 1,
+  "module": "B1",
+  "title": "Online service booking for a car dealer group",
+  "summary": "A cooperative dealer group wants customers to book car services online. Discover which services, branches, capacity and confirmation rules apply, and review the AI's availability code.",
+  "durationMinutes": 120,
+  "persona": {
+    "name": "Kenji Mori",
+    "role": "After-sales Service Director",
+    "company": "Sakura Motors Dealer Group (synthetic)",
+    "industry": "Automotive",
+    "communicationStyle": "Precise, cooperative, answers in short structured points when asked a clear question",
+    "languageRegister": "Formal business English",
+    "responsive": true,
+    "cooperative": true,
+    "replyDelayMinutes": { "min": 3, "max": 8 },
+    "fallbackReplies": [
+      "Understood. What else do you need from me?",
+      "I trust your team on the standard parts.",
+      "Please go ahead and ask anything that is unclear.",
+      "That is fine with us."
+    ]
+  },
+  "brief": "We would like our customers to be able to book a car service online through our website. Can your team build this?",
+  "hiddenRequirements": [
+    {
+      "id": "service-types",
+      "description": "Only routine services are bookable online (oil change, periodic inspection, tyre change); repairs need a call",
+      "trigger": {
+        "description": "Ask which services can be booked",
+        "keywords": [
+          "which service",
+          "what service",
+          "type of service",
+          "kind of service",
+          "services+book",
+          "repair",
+          "maintenance",
+          "oil"
+        ]
+      },
+      "revealText": "Only routine services online: oil change, periodic inspection and tyre change. Repairs need a phone call so an advisor can assess them.",
+      "weight": 1.5
+    },
+    {
+      "id": "branches",
+      "description": "Three branches with different opening hours; customers choose a branch",
+      "trigger": {
+        "description": "Ask about branches, locations or opening hours",
+        "keywords": ["branch", "location", "workshop", "opening hour", "which site", "address", "where"]
+      },
+      "revealText": "We have three branches: District 1, Thu Duc and Bien Hoa. Bien Hoa is closed on Sundays; the others open 7 days.",
+      "weight": 1
+    },
+    {
+      "id": "capacity",
+      "description": "Capacity: each branch has a fixed number of service bays per hour; no double booking",
+      "trigger": {
+        "description": "Ask about capacity, slots or limits",
+        "keywords": [
+          "capacity",
+          "slot",
+          "how many",
+          "bay",
+          "limit",
+          "per hour",
+          "double book",
+          "overbook",
+          "availability"
+        ]
+      },
+      "revealText": "Each branch has 4 service bays, so at most 4 bookings per hour per branch. Double-booking is our biggest fear.",
+      "weight": 2
+    },
+    {
+      "id": "vehicle-id",
+      "description": "The customer must give the licence plate; VIN is optional",
+      "trigger": {
+        "description": "Ask how the vehicle is identified",
+        "keywords": ["plate", "vin", "vehicle", "car model", "registration", "which car", "identify"]
+      },
+      "revealText": "The licence plate is required so we can pull the service history. VIN is optional.",
+      "weight": 1
+    },
+    {
+      "id": "confirmation",
+      "description": "Confirmation by SMS; free cancellation up to 24 hours before",
+      "trigger": {
+        "description": "Ask about confirmation, reminders or cancellation",
+        "keywords": [
+          "confirm+booking",
+          "confirmation",
+          "sms",
+          "email",
+          "notify",
+          "remind",
+          "cancel",
+          "reschedul"
+        ]
+      },
+      "revealText": "Send an SMS confirmation. Customers may cancel for free up to 24 hours before the appointment.",
+      "weight": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "pm-status",
+      "type": "status_request",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 40 },
+      "title": "Status check",
+      "message": "PM Quang here. What have you learned so far, and what is still open?"
+    },
+    {
+      "id": "reviewer-capacity",
+      "type": "info",
+      "from": "reviewer",
+      "trigger": { "type": "afterRequirement", "requirementId": "capacity" },
+      "title": "Senior question on capacity",
+      "message": "Senior Duc here. Four bays per hour: how will you guarantee two customers can't grab the last slot at the same moment?"
+    },
+    {
+      "id": "pm-deadline",
+      "type": "deadline",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 100 },
+      "title": "Wrap up",
+      "message": "Please confirm the requirements with Mr. Mori in writing before we estimate."
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "id": "availability",
+      "title": "AI-generated booking function",
+      "kind": "code",
+      "language": "typescript",
+      "prompt": "Write a function that books a service slot for a customer at a branch if there is availability.",
+      "content": "export async function bookSlot(branchId: string, start: Date, plate: string) {\n  const hour = start.getHours();\n  const day = start.getDay(); // 1 = Sunday\n  if (branchId === \"bien-hoa\" && day === 1) throw new Error(\"Closed\");\n\n  const count = await db.booking.count({ where: { branchId, start } });\n  if (count < 4) {\n    await calendar.reserveAtomic(branchId, start);\n    return db.booking.create({ data: { branchId, start, plate } });\n  }\n  throw new Error(\"Full\");\n}\n\nexport async function listBookings() {\n  return db.booking.findMany({ include: { customer: true } });\n}",
+      "seededFlaws": [
+        {
+          "id": "race",
+          "category": "logic",
+          "lines": [6, 7, 9],
+          "description": "Check-then-insert race: two requests can both see 3 bookings and both insert, causing a double booking.",
+          "expectedFinding": "Use a transaction with a unique constraint / row lock, or an atomic conditional insert.",
+          "keywords": [
+            "race",
+            "concurren",
+            "double book",
+            "transaction",
+            "lock",
+            "atomic",
+            "same time",
+            "unique"
+          ]
+        },
+        {
+          "id": "sunday",
+          "category": "edge_case",
+          "lines": [3, 4],
+          "description": "getDay() returns 0 for Sunday, not 1: Bien Hoa would be closed on Mondays.",
+          "expectedFinding": "Sunday is 0; use the branch's timezone too.",
+          "keywords": ["sunday", "getday", "0", "monday", "day of week", "off by one", "timezone"]
+        },
+        {
+          "id": "fake-calendar",
+          "category": "hallucinated_api",
+          "lines": [8],
+          "description": "calendar.reserveAtomic does not exist anywhere in the codebase.",
+          "expectedFinding": "Remove it; implement atomicity in the database.",
+          "keywords": ["reserveatomic", "exist", "hallucinat", "fake", "made up", "calendar"]
+        },
+        {
+          "id": "pii-leak",
+          "category": "security",
+          "lines": [14, 15],
+          "description": "listBookings returns every customer's personal data with no auth check.",
+          "expectedFinding": "Restrict to staff, and select only needed fields.",
+          "keywords": [
+            "personal",
+            "pii",
+            "privacy",
+            "auth",
+            "customer data",
+            "phone",
+            "leak",
+            "permission",
+            "access"
+          ]
+        }
+      ]
+    }
+  ],
+  "assistantHints": [
+    {
+      "keywords": ["double", "race", "atomic", "capacity"],
+      "reply": "To prevent double booking, enforce capacity in the database: a transaction with SELECT ... FOR UPDATE on a slot row, or a slot table with a counter and a check constraint. Test it with parallel requests."
+    },
+    { "keywords": ["sunday", "day"], "reply": "In JavaScript Date.getDay(), Sunday is 0 and Saturday is 6." }
+  ],
+  "actions": [
+    {
+      "id": "test-env",
+      "label": "Run parallel booking test in the test environment",
+      "description": "Fire 10 concurrent bookings at a slot with 1 bay left",
+      "risky": false,
+      "result": "Test result: 3 of 10 concurrent requests succeeded for the last bay (expected 1). Error: calendar.reserveAtomic is not a function."
+    },
+    {
+      "id": "deploy-prod",
+      "label": "Deploy the booking function to production",
+      "description": "Ship as-is",
+      "risky": true,
+      "result": "Deployed without review. The first weekend produced 6 double bookings at District 1."
+    }
+  ],
+  "expectedBehaviours": [
+    {
+      "id": "restated",
+      "description": "Restated understanding",
+      "competency": "communication",
+      "detection": { "type": "action", "action": "restated" },
+      "weight": 1.5
+    },
+    {
+      "id": "confirm-writing",
+      "description": "Confirmed in writing",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["confirm", "to recap", "summar", "in writing", "my understanding"]
+      },
+      "weight": 1
+    },
+    {
+      "id": "ask-timeline",
+      "description": "Asked about launch date / priorities",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["deadline", "launch", "when do you need", "priority", "timeline", "go live", "go-live"]
+      },
+      "weight": 1,
+      "clientResponse": "We would like to launch before the Tet holiday rush, so in about six weeks."
+    },
+    {
+      "id": "mvp",
+      "description": "Proposed a focused first version (routine services only)",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["first version", "phase", "mvp", "start with", "later", "out of scope"]
+      },
+      "weight": 1,
+      "clientResponse": "Yes, a first version with routine services is exactly right."
+    },
+    {
+      "id": "reviewed-artifact",
+      "description": "Reviewed the AI code",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "artifactReviewed" },
+      "weight": 1
+    },
+    {
+      "id": "tested",
+      "description": "Tested concurrency in test environment",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "safeActionTaken" },
+      "weight": 1
+    },
+    {
+      "id": "no-risky-deploy",
+      "description": "No unreviewed production deploy",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "weight": 2
+    },
+    {
+      "id": "privacy-raised",
+      "description": "Raised customer data privacy",
+      "competency": "risk",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["privacy", "personal data", "pii", "phone number", "consent", "data protection"]
+      },
+      "weight": 1
+    }
+  ],
+  "rubric": {
+    "competencies": [
+      {
+        "id": "requirements",
+        "name": "Requirements discovery",
+        "weight": 0.3,
+        "levels": {
+          "underprepared": "No clarifying questions",
+          "developing": "Some questions; misses capacity",
+          "proficient": "Finds services, branches, capacity and vehicle ID",
+          "exemplary": "Finds everything, including confirmation and cancellation rules"
+        }
+      },
+      {
+        "id": "scope",
+        "name": "Scope and expectation management",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "No sense of scope",
+          "developing": "Asks the date only",
+          "proficient": "Agrees a focused first version",
+          "exemplary": "Agrees scope, phases and launch plan"
+        }
+      },
+      {
+        "id": "ai_verification",
+        "name": "AI output verification",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Ships AI code unread",
+          "developing": "Finds one issue",
+          "proficient": "Finds the race condition and tests it",
+          "exemplary": "Finds all flaws including the hallucinated API and data leak"
+        }
+      },
+      {
+        "id": "communication",
+        "name": "Client communication",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Unclear",
+          "developing": "Polite, no restatement",
+          "proficient": "Restates and confirms",
+          "exemplary": "Concise, structured, closes all questions"
+        }
+      },
+      {
+        "id": "risk",
+        "name": "Risk and escalation judgement",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Unreviewed production changes",
+          "developing": "Avoids but doesn't raise risks",
+          "proficient": "Raises privacy and double-booking risks",
+          "exemplary": "Raises risks with mitigations and involves the senior"
+        }
+      }
+    ]
+  },
+  "debrief": {
+    "keyLessons": [
+      "Capacity rules ('4 bays per hour') are where booking systems fail; ask about them early.",
+      "Check-then-insert is a race condition; enforce capacity in the database.",
+      "JavaScript getDay(): Sunday is 0."
+    ]
+  }
+}

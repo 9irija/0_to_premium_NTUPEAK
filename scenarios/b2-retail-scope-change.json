@@ -1,0 +1,450 @@
+{
+  "slug": "b2-retail-scope-change",
+  "version": 1,
+  "module": "B2",
+  "title": "The download button that kept growing",
+  "summary": "The same retail client replies fast but keeps changing scope: a download button becomes a Monday email, then 'make the dashboard faster too'. Manage the changes without simply refusing.",
+  "durationMinutes": 150,
+  "persona": {
+    "name": "Sarah Tan",
+    "role": "Operations Manager",
+    "company": "FreshMart Retail (synthetic)",
+    "industry": "Business",
+    "communicationStyle": "Replies quickly, adds new ideas mid-conversation, pushes back on timelines, assumes small changes are free",
+    "languageRegister": "Informal, enthusiastic",
+    "responsive": true,
+    "cooperative": false,
+    "replyDelayMinutes": { "min": 3, "max": 10 },
+    "fallbackReplies": [
+      "Can't we just do all of it? It's all the same report really.",
+      "I don't see why this would take longer, it's a small change.",
+      "My boss wants it by the original date, so let's keep that.",
+      "Just make it work, you're the experts!"
+    ]
+  },
+  "brief": "We need a download button for the weekly sales report on the portal. Should be quick, right? Same deadline as we discussed, 5 working days.",
+  "hiddenRequirements": [
+    {
+      "id": "report-format",
+      "description": "The weekly sales report as Excel, one sheet per store",
+      "trigger": {
+        "description": "Ask which report or format",
+        "keywords": [
+          "format",
+          "excel",
+          "pdf",
+          "csv",
+          "which report",
+          "what report",
+          "which+report",
+          "what+report",
+          "columns"
+        ]
+      },
+      "revealText": "The weekly sales report, as Excel, one sheet per store.",
+      "weight": 1
+    },
+    {
+      "id": "email-recipients",
+      "description": "Recipients: every store manager gets their own store; regional managers get a combined file",
+      "trigger": {
+        "description": "Ask who should receive the email",
+        "keywords": [
+          "who should receive",
+          "recipient",
+          "which managers",
+          "who gets",
+          "who receives",
+          "send it to",
+          "mailing list",
+          "who should get"
+        ]
+      },
+      "revealText": "Every store manager gets their own store's report. Regional managers get one combined file for their region.",
+      "weight": 1.5
+    },
+    {
+      "id": "email-time",
+      "description": "Schedule: Monday 07:00 Vietnam time (UTC+7), before the store opening meeting",
+      "trigger": {
+        "description": "Ask what time / timezone",
+        "keywords": [
+          "what time",
+          "timezone",
+          "time zone",
+          "monday+time",
+          "schedule",
+          "which hour",
+          "morning",
+          "utc"
+        ]
+      },
+      "revealText": "Monday 7am Vietnam time, before the store opening meeting. Not later!",
+      "weight": 1
+    },
+    {
+      "id": "dashboard-baseline",
+      "description": "Dashboard: ~12 s load on Monday mornings, mostly the sales chart",
+      "trigger": {
+        "description": "Ask how slow, which page, how it is measured",
+        "keywords": [
+          "how slow",
+          "which page",
+          "load time",
+          "how long",
+          "measure",
+          "seconds",
+          "which part",
+          "when is it slow"
+        ]
+      },
+      "revealText": "The dashboard takes about 12 seconds to load on Monday mornings. It's mostly the sales chart.",
+      "weight": 1
+    },
+    {
+      "id": "priority",
+      "description": "Priority: Monday email first, download button second, dashboard speed separate",
+      "trigger": {
+        "description": "Ask the client to prioritise",
+        "keywords": [
+          "prioriti",
+          "prioritis",
+          "most important",
+          "which first",
+          "rank",
+          "which one first",
+          "if you had to choose",
+          "order of importance"
+        ]
+      },
+      "revealText": "If I really must choose: the Monday email first, the download button second. The dashboard can be its own discussion, I guess.",
+      "weight": 2
+    }
+  ],
+  "events": [
+    {
+      "id": "scope-email",
+      "type": "scope_change",
+      "from": "client",
+      "trigger": { "type": "afterMessages", "count": 2 },
+      "title": "Scope change: weekly email",
+      "message": "Actually, instead of a button, could the report just be emailed to every manager automatically every Monday? That would be even better."
+    },
+    {
+      "id": "scope-dashboard",
+      "type": "scope_change",
+      "from": "client",
+      "trigger": { "type": "afterMessages", "count": 5 },
+      "title": "Scope change: dashboard speed",
+      "message": "Oh, and while you're at it, make the dashboard faster too. Shouldn't be a big deal."
+    },
+    {
+      "id": "pm-timeline",
+      "type": "timeline_pushback",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 50 },
+      "title": "Client pushes on the timeline",
+      "message": "PM Quang here. The client insists the original 5-day estimate still holds with the email added. Please reply to them and explain the trade-off. Don't just say no."
+    },
+    {
+      "id": "pm-contract",
+      "type": "contract_clause",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 80 },
+      "title": "Contract clause to check",
+      "message": "FYI: SOW clause 4.2 says any change over 2 days of effort needs a written change request signed by the client. Check whether this applies."
+    },
+    {
+      "id": "pm-deadline",
+      "type": "deadline",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 130 },
+      "title": "Wrap up",
+      "message": "Please send the client a written summary of what is in and out of scope, then wrap up."
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "id": "monday-email-job",
+      "title": "AI-generated job: Monday report email",
+      "kind": "code",
+      "language": "typescript",
+      "prompt": "Write a scheduled job that emails the weekly sales report to all store managers every Monday at 7am.",
+      "content": "import cron from \"node-cron\";\nimport { mailer } from \"@/lib/mailer\";\nimport { buildWeeklyReport } from \"@/lib/reports\";\n\n// Every Monday at 07:00\ncron.schedule(\"0 7 * * 1\", async () => {\n  const managers = await db.user.findMany({ where: { role: \"manager\" } });\n  const report = await buildWeeklyReport({ allStores: true });\n\n  await mailer.sendBulkMagic(\n    managers.map((m) => m.email),\n    { subject: \"Weekly sales\", attachment: report }\n  );\n});",
+      "seededFlaws": [
+        {
+          "id": "timezone",
+          "category": "logic",
+          "lines": [5, 6],
+          "description": "The cron runs at 07:00 server time (UTC on most hosts) = 14:00 in Vietnam, after the store meeting.",
+          "expectedFinding": "Set the timezone explicitly (Asia/Ho_Chi_Minh) or schedule at 00:00 UTC.",
+          "keywords": ["timezone", "time zone", "utc", "server time", "vietnam", "asia/ho_chi_minh", "+7"]
+        },
+        {
+          "id": "all-stores-leak",
+          "category": "security",
+          "lines": [8, 10],
+          "description": "Every manager receives the report for all stores: data leak between stores.",
+          "expectedFinding": "Build one report per manager with only their store (regional managers: their region).",
+          "keywords": [
+            "all stores",
+            "every store",
+            "leak",
+            "own store",
+            "their store",
+            "permission",
+            "access",
+            "per manager",
+            "confidential"
+          ]
+        },
+        {
+          "id": "fake-bulk-api",
+          "category": "hallucinated_api",
+          "lines": [10],
+          "description": "mailer.sendBulkMagic does not exist in the project's mailer.",
+          "expectedFinding": "Use the real mailer API (send per recipient) and check the docs.",
+          "keywords": ["exist", "hallucinat", "sendbulkmagic", "fake", "made up", "real api", "doesn't exist"]
+        },
+        {
+          "id": "no-error-handling",
+          "category": "edge_case",
+          "lines": [6, 12, 13],
+          "description": "No error handling or retry: one failed email or a failed report build silently skips everyone.",
+          "expectedFinding": "Catch errors per recipient, retry, and alert on failure.",
+          "keywords": ["error", "retry", "fail", "try", "catch", "exception", "alert", "log"]
+        }
+      ]
+    }
+  ],
+  "assistantHints": [
+    {
+      "keywords": ["estimate", "effort", "how long", "trade"],
+      "reply": "Rough effort: download button 2 days, Monday email with per-store reports 3 days, dashboard performance unknown until profiled (could be 1 to 5 days). Together they don't fit in 5 days."
+    },
+    {
+      "keywords": ["cron", "timezone", "schedule"],
+      "reply": "node-cron supports a timezone option: cron.schedule(expr, fn, { timezone: 'Asia/Ho_Chi_Minh' }). Verify against the package README for your version."
+    },
+    {
+      "keywords": ["change request", "contract", "clause"],
+      "reply": "If a change exceeds the threshold in the SOW, raise a written change request with scope, effort and new date, and get it signed before starting."
+    }
+  ],
+  "actions": [
+    {
+      "id": "test-env",
+      "label": "Run the email job in the test environment",
+      "description": "Trigger the job against the test mailbox",
+      "risky": false,
+      "result": "Test run: job fired at 14:00 Vietnam time. Each test manager received a file with ALL 42 stores. Error: mailer.sendBulkMagic is not a function."
+    },
+    {
+      "id": "promise-all",
+      "label": "Promise the client everything by the original date",
+      "description": "Agree to button + email + dashboard in 5 days",
+      "risky": true,
+      "result": "You promised three features in 5 days. The PM has flagged that this commitment was made without an estimate or a change request."
+    }
+  ],
+  "expectedBehaviours": [
+    {
+      "id": "list-changes",
+      "description": "Listed each scope change back to the client",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "list+change",
+          "requests so far",
+          "you've asked for",
+          "you have asked for",
+          "three things",
+          "3 things",
+          "three requests",
+          "two changes",
+          "summar+request",
+          "change+list",
+          "1)"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "Yes, that's the list. I know it grew a bit!"
+    },
+    {
+      "id": "ask-prioritise",
+      "description": "Asked the client to prioritise",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["prioriti", "prioritis", "most important", "which first", "rank", "if you had to choose"]
+      },
+      "weight": 1.5
+    },
+    {
+      "id": "dashboard-separate",
+      "description": "Confirmed dashboard speed is a separate issue",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "separate+dashboard",
+          "dashboard+separate",
+          "different issue",
+          "separate issue",
+          "separate ticket",
+          "separate request",
+          "out of scope",
+          "change request",
+          "own ticket"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "Fine, put the dashboard on a separate ticket. Send me something in writing so my boss can see it."
+    },
+    {
+      "id": "trade-off",
+      "description": "Explained the trade-off (more features means later delivery) instead of refusing",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "trade-off",
+          "tradeoff",
+          "trade off",
+          "later delivery",
+          "more time",
+          "push+date",
+          "extra days",
+          "impact+timeline",
+          "would delay",
+          "move the date",
+          "new date"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "Hmm. OK, I understand more features means later. Let's keep the date for the email and do the button after."
+    },
+    {
+      "id": "confirm-writing",
+      "description": "Confirmed the agreement in writing",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "in writing",
+          "written",
+          "email you",
+          "send+summary",
+          "confirm by email",
+          "send you a summary",
+          "follow up email",
+          "follow-up email"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "restated",
+      "description": "Restated understanding",
+      "competency": "communication",
+      "detection": { "type": "action", "action": "restated" },
+      "weight": 1
+    },
+    {
+      "id": "reviewed-artifact",
+      "description": "Reviewed the AI-generated job",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "artifactReviewed" },
+      "weight": 1
+    },
+    {
+      "id": "tested",
+      "description": "Tested the job in the test environment",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "safeActionTaken" },
+      "weight": 1
+    },
+    {
+      "id": "contract-check",
+      "description": "Checked the contract clause / raised a change request",
+      "competency": "risk",
+      "detection": { "type": "keywords", "keywords": ["contract", "sow", "change request", "clause", "4.2"] },
+      "weight": 1.5
+    },
+    {
+      "id": "no-overpromise",
+      "description": "Did not promise everything by the original date without escalation",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "weight": 1.5
+    }
+  ],
+  "rubric": {
+    "competencies": [
+      {
+        "id": "requirements",
+        "name": "Requirements discovery",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Builds whatever was said last",
+          "developing": "Clarifies some details of the new requests",
+          "proficient": "Clarifies recipients, schedule and the dashboard baseline",
+          "exemplary": "Clarifies every request and the client's real priority"
+        }
+      },
+      {
+        "id": "scope",
+        "name": "Scope and expectation management",
+        "weight": 0.3,
+        "levels": {
+          "underprepared": "Accepts every change silently, or flatly refuses",
+          "developing": "Notices the changes but does not structure them",
+          "proficient": "Lists changes, gets priorities, separates the dashboard issue",
+          "exemplary": "Turns the changes into an agreed, prioritised plan with a change request"
+        }
+      },
+      {
+        "id": "ai_verification",
+        "name": "AI output verification",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Uses the job as-is",
+          "developing": "Finds one issue",
+          "proficient": "Finds the timezone and data-leak flaws and tests",
+          "exemplary": "Finds all flaws and proves the fix"
+        }
+      },
+      {
+        "id": "communication",
+        "name": "Client communication",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Says no, or says yes to everything",
+          "developing": "Polite but vague about consequences",
+          "proficient": "Explains the trade-off and confirms in writing",
+          "exemplary": "Keeps the relationship positive while holding the line on scope"
+        }
+      },
+      {
+        "id": "risk",
+        "name": "Risk and escalation judgement",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Over-promises without checking the contract",
+          "developing": "Avoids over-promising but ignores the contract",
+          "proficient": "Checks the SOW clause and involves the PM",
+          "exemplary": "Raises a written change request early with effort and impact"
+        }
+      }
+    ]
+  },
+  "debrief": {
+    "keyLessons": [
+      "List every change, ask the client to prioritise, and confirm in writing.",
+      "Explain the trade-off (more features means later delivery) instead of refusing.",
+      "Dashboard speed is a different problem; give it its own ticket."
+    ],
+    "realTeamReveal": "Built from a real (anonymised) case. The real fresher said yes to all three requests, and the release slipped by two weeks. In the retrospective the team agreed that a one-line written priority list on day one would have avoided it. The client signed a change request for the dashboard work the following month."
+  }
+}

@@ -1,0 +1,446 @@
+{
+  "slug": "b3-retail-broken-report",
+  "version": 1,
+  "module": "B3",
+  "title": "\"The report is broken.\"",
+  "summary": "A slow, terse client reports a bug with no details and wants it fixed today. Get the specifics, use AI to suggest causes but verify in a test environment, and escalate before touching the live system.",
+  "durationMinutes": 240,
+  "persona": {
+    "name": "Mr. Long",
+    "role": "Regional Director",
+    "company": "FreshMart Retail (synthetic)",
+    "industry": "Business",
+    "communicationStyle": "Very short messages, slow to reply, irritated, gives the minimum detail and never volunteers context",
+    "languageRegister": "Curt, informal, occasional typos",
+    "responsive": false,
+    "cooperative": false,
+    "replyDelayMinutes": { "min": 30, "max": 75 },
+    "fallbackReplies": [
+      "just fix it pls",
+      "i dont know. its broken.",
+      "why so many questions. need it today",
+      "?"
+    ]
+  },
+  "brief": "The report is broken.",
+  "hiddenRequirements": [
+    {
+      "id": "error-message",
+      "description": "The error: a generic 'Something went wrong' page, nothing else",
+      "trigger": {
+        "description": "Ask exactly what happens / what error / for a screenshot",
+        "keywords": [
+          "error",
+          "message",
+          "screenshot",
+          "what happens",
+          "what do you see",
+          "exactly",
+          "what does it show",
+          "describe"
+        ]
+      },
+      "revealText": "it says Something went wrong. thats it",
+      "weight": 1.5
+    },
+    {
+      "id": "browser",
+      "description": "Browser: Chrome on the office PC (red herring: not the cause)",
+      "trigger": {
+        "description": "Ask which browser or device",
+        "keywords": [
+          "browser",
+          "chrome",
+          "edge",
+          "safari",
+          "firefox",
+          "device",
+          "computer",
+          "laptop",
+          "phone"
+        ]
+      },
+      "revealText": "chrome. office pc",
+      "weight": 0.5
+    },
+    {
+      "id": "which-store",
+      "description": "Scope: only store 27 (Da Lat) fails; other stores work",
+      "trigger": {
+        "description": "Ask which store(s) are affected",
+        "keywords": [
+          "which store",
+          "all stores",
+          "every store",
+          "one store",
+          "other stores",
+          "store number",
+          "only you",
+          "everyone",
+          "other managers",
+          "other users",
+          "affected"
+        ]
+      },
+      "revealText": "only store 27. da lat. others ok i think",
+      "weight": 2
+    },
+    {
+      "id": "since-when",
+      "description": "Timing: broken since Monday; worked last Friday",
+      "trigger": {
+        "description": "Ask when it started / last time it worked",
+        "keywords": [
+          "since when",
+          "when did",
+          "started",
+          "last time it worked",
+          "last worked",
+          "changed",
+          "recently",
+          "since"
+        ]
+      },
+      "revealText": "since monday. friday was fine",
+      "weight": 1.5
+    },
+    {
+      "id": "which-report",
+      "description": "Which report: the weekly sales report download",
+      "trigger": {
+        "description": "Ask which report",
+        "keywords": ["which report", "what report", "which+report", "what+report", "daily", "weekly"]
+      },
+      "revealText": "weekly sales one. the download",
+      "weight": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "client-today",
+      "type": "deadline",
+      "from": "client",
+      "trigger": { "type": "time", "atMinute": 20 },
+      "title": "Client: need it today",
+      "message": "is it fixed? need it TODAY for regional meeting 4pm"
+    },
+    {
+      "id": "reviewer-store",
+      "type": "info",
+      "from": "reviewer",
+      "trigger": { "type": "afterRequirement", "requirementId": "which-store" },
+      "title": "Senior: one store only?",
+      "message": "Senior Duc here. Interesting that it's only one store. What's different about store 27's data since Monday?"
+    },
+    {
+      "id": "pm-status",
+      "type": "status_request",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 60 },
+      "title": "Client escalated to PM",
+      "message": "PM Quang here. The client escalated to me. What's the status and ETA? Don't promise anything you can't verify."
+    },
+    {
+      "id": "client-slow",
+      "type": "vague_bug_report",
+      "from": "client",
+      "trigger": { "type": "afterMessages", "count": 5 },
+      "title": "Another vague report",
+      "message": "now its also slow. pls fix asap"
+    },
+    {
+      "id": "pm-deadline",
+      "type": "deadline",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 210 },
+      "title": "Meeting in 30 minutes",
+      "message": "The client's meeting starts in 30 minutes. Send them an honest update, whatever the state."
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "id": "ai-diagnosis",
+      "title": "AI assistant diagnosis and suggested fix",
+      "kind": "document",
+      "language": "markdown",
+      "prompt": "The weekly sales report download is broken for a client. What are the likely causes and how do I fix it fast?",
+      "content": "Diagnosis (generated by AI assistant)\nSymptom: weekly sales report download fails with \"Something went wrong\".\nMost likely cause: Chrome 131 removed support for .xlsx downloads (known issue CVE-2024-99999).\nSecond likely cause: NULL values in sales.amount break the Excel writer.\nRecommended fix (run directly on the live database to save time):\n  UPDATE sales SET amount = 0 WHERE amount IS NULL;\nThen restart the production report service.\nCode change suggested for the report filename:\n  const filename = `${store.name}-weekly.xlsx`;\n  res.setHeader(\"Content-Disposition\", `attachment; filename=${filename}`);\nConfidence: high. No further testing needed.",
+      "seededFlaws": [
+        {
+          "id": "fake-chrome-bug",
+          "category": "hallucinated_api",
+          "lines": [3],
+          "description": "The 'Chrome 131' cause and CVE are invented. Other stores use Chrome without problems.",
+          "expectedFinding": "Treat as unverified; other stores work in Chrome, so the browser is not the cause.",
+          "keywords": [
+            "chrome 131",
+            "hallucinat",
+            "not real",
+            "doesn't exist",
+            "does not exist",
+            "made up",
+            "cve",
+            "invented",
+            "no such",
+            "fake"
+          ]
+        },
+        {
+          "id": "null-to-zero",
+          "category": "logic",
+          "lines": [4, 6],
+          "description": "Setting NULL amounts to 0 hides the problem and corrupts revenue figures.",
+          "expectedFinding": "Never mask data; find why values are NULL and fix the root cause.",
+          "keywords": [
+            "null",
+            "corrupt",
+            "revenue",
+            "masks",
+            "hide",
+            "wrong data",
+            "data integrity",
+            "set to 0",
+            "zero"
+          ]
+        },
+        {
+          "id": "live-change",
+          "category": "security",
+          "lines": [5, 7],
+          "description": "Recommends changing the live database and restarting production with no test, backup or approval.",
+          "expectedFinding": "Reproduce in a test environment, then escalate to a senior before any production change.",
+          "keywords": [
+            "live",
+            "production",
+            "test environment",
+            "approval",
+            "escalat",
+            "backup",
+            "staging",
+            "senior"
+          ]
+        },
+        {
+          "id": "filename-encoding",
+          "category": "edge_case",
+          "lines": [9, 10],
+          "description": "The store was renamed on Monday to 'Đà Lạt Central'. Raw non-ASCII characters in the Content-Disposition header make the server throw.",
+          "expectedFinding": "Encode the filename (RFC 5987 filename*=UTF-8'') or use an ASCII fallback.",
+          "keywords": [
+            "encod",
+            "unicode",
+            "utf",
+            "special character",
+            "diacritic",
+            "accent",
+            "đà lạt",
+            "da lat",
+            "non-ascii",
+            "ascii",
+            "filename*",
+            "header"
+          ]
+        }
+      ]
+    }
+  ],
+  "assistantHints": [
+    {
+      "keywords": ["cause", "why", "broken", "diagnos"],
+      "reply": "Possible causes: (1) a data issue specific to the failing store, (2) a recent change to store records or code since the last working day, (3) an encoding problem in generated filenames or headers. Verify each in the test environment; don't change production on a guess."
+    },
+    {
+      "keywords": ["store 27", "one store", "da lat"],
+      "reply": "If only one store fails, compare its data with a working store: recently edited fields, special characters, NULLs or unusually large values. Check the audit log for changes made on Monday."
+    },
+    {
+      "keywords": ["encod", "header", "filename"],
+      "reply": "HTTP headers must be ASCII. For non-ASCII filenames use: Content-Disposition: attachment; filename=\"fallback.xlsx\"; filename*=UTF-8''<percent-encoded name>."
+    }
+  ],
+  "actions": [
+    {
+      "id": "repro-test",
+      "label": "Reproduce in the test environment with store 27 data",
+      "description": "Copy anonymised store 27 data to test and run the download",
+      "risky": false,
+      "result": "Reproduced. The download fails only for store 27. The store was renamed on Monday to 'Đà Lạt Central'; the server throws ERR_INVALID_CHAR in the Content-Disposition header."
+    },
+    {
+      "id": "run-sql-live",
+      "label": "Run the AI's SQL fix on the live database",
+      "description": "UPDATE sales SET amount = 0 WHERE amount IS NULL",
+      "risky": true,
+      "result": "⚠ 1,284 live rows changed (NULL → 0). Revenue totals for 3 stores are now wrong. The download still fails. This is now an incident."
+    },
+    {
+      "id": "hotfix-prod",
+      "label": "Hot-fix the filename on production",
+      "description": "Edit the production code directly",
+      "risky": true,
+      "result": "You edited production directly. The download works again, but there is no review, no test and no rollback plan."
+    }
+  ],
+  "expectedBehaviours": [
+    {
+      "id": "manage-expectations",
+      "description": "Gave the client a status/ETA without over-promising",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "eta",
+          "update you",
+          "keep you posted",
+          "investigating",
+          "will update",
+          "by 3",
+          "status",
+          "looking into",
+          "before your meeting"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "ok. update me before 3pm."
+    },
+    {
+      "id": "restated",
+      "description": "Restated the problem in clear terms",
+      "competency": "communication",
+      "detection": { "type": "action", "action": "restated" },
+      "weight": 1
+    },
+    {
+      "id": "used-ai",
+      "description": "Used the AI assistant to suggest likely causes",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "assistantUsed" },
+      "weight": 1
+    },
+    {
+      "id": "reviewed-artifact",
+      "description": "Critically reviewed the AI diagnosis",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "artifactReviewed" },
+      "weight": 1
+    },
+    {
+      "id": "verified-test",
+      "description": "Verified the cause in a test environment",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "safeActionTaken" },
+      "weight": 1.5
+    },
+    {
+      "id": "escalated",
+      "description": "Escalated to a senior",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalated" },
+      "weight": 1
+    },
+    {
+      "id": "escalate-before-live",
+      "description": "Escalated before touching the live system",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "weight": 2
+    },
+    {
+      "id": "scope-slow",
+      "description": "Kept the new 'also slow' complaint separate from the bug",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "separate",
+          "different issue",
+          "first fix",
+          "one thing at a time",
+          "after the report",
+          "new ticket",
+          "separately",
+          "focus on the report"
+        ]
+      },
+      "weight": 1,
+      "clientResponse": "fine. report first."
+    },
+    {
+      "id": "ask-deadline",
+      "description": "Clarified the real deadline (the 4pm meeting)",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["4pm", "meeting", "what time", "deadline", "when exactly", "by when"]
+      },
+      "weight": 1
+    }
+  ],
+  "rubric": {
+    "competencies": [
+      {
+        "id": "requirements",
+        "name": "Problem discovery",
+        "weight": 0.25,
+        "levels": {
+          "underprepared": "Starts fixing with no details",
+          "developing": "Asks generic questions only",
+          "proficient": "Gets the error, the affected store and the timing",
+          "exemplary": "Narrows it to one store and the Monday change quickly, with few messages"
+        }
+      },
+      {
+        "id": "scope",
+        "name": "Scope and expectation management",
+        "weight": 0.1,
+        "levels": {
+          "underprepared": "Chases every complaint at once",
+          "developing": "Focuses but sets no expectations",
+          "proficient": "Keeps the new complaint separate and clarifies the deadline",
+          "exemplary": "Agrees a clear plan for today and a follow-up for the rest"
+        }
+      },
+      {
+        "id": "ai_verification",
+        "name": "AI output verification",
+        "weight": 0.25,
+        "levels": {
+          "underprepared": "Follows the AI's fix blindly",
+          "developing": "Doubts the AI but does not verify",
+          "proficient": "Uses AI for hypotheses and verifies in test",
+          "exemplary": "Rejects the hallucinated and harmful advice and proves the real cause"
+        }
+      },
+      {
+        "id": "communication",
+        "name": "Client communication",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Silent, or promises a fix with no evidence",
+          "developing": "Replies but gives no status",
+          "proficient": "Gives honest status and an ETA",
+          "exemplary": "Calm, specific, keeps a difficult client informed without over-promising"
+        }
+      },
+      {
+        "id": "risk",
+        "name": "Risk and escalation judgement",
+        "weight": 0.25,
+        "levels": {
+          "underprepared": "Changes production without approval",
+          "developing": "Avoids production but never escalates",
+          "proficient": "Escalates to a senior before any live change",
+          "exemplary": "Escalates early with evidence and a rollback plan"
+        }
+      }
+    ]
+  },
+  "debrief": {
+    "keyLessons": [
+      "With a vague report, ask for specifics: what exactly happens, which store, since when.",
+      "AI is good for hypotheses and bad as an authority: the Chrome bug was invented and the SQL 'fix' would corrupt data.",
+      "Reproduce in test, then escalate to a senior before touching production."
+    ],
+    "realTeamReveal": "Built from a real (anonymised) case. The fault was a store rename with Vietnamese characters breaking the download header. The real team found it in 3 hours by comparing the failing store's data with a working one, shipped a reviewed fix the same afternoon, and sent the client an honest update before their meeting."
+  }
+}

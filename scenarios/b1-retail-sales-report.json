@@ -1,0 +1,393 @@
+{
+  "slug": "b1-retail-sales-report",
+  "version": 1,
+  "module": "B1",
+  "title": "Store managers want to download their sales report",
+  "summary": "A cooperative retail client asks for a 'simple' download feature. The real work is uncovering which report, which format, and the store-level permission rules hiding behind the request.",
+  "durationMinutes": 120,
+  "persona": {
+    "name": "Sarah Tan",
+    "role": "Operations Manager",
+    "company": "FreshMart Retail (synthetic)",
+    "industry": "Business",
+    "communicationStyle": "Friendly, quick to reply, answers exactly what is asked and assumes the team knows the rest",
+    "languageRegister": "Semi-formal business English",
+    "responsive": true,
+    "cooperative": true,
+    "replyDelayMinutes": { "min": 2, "max": 6 },
+    "fallbackReplies": [
+      "Sure! Anything else you need from me?",
+      "I think that's pretty standard, you know what store managers need.",
+      "Happy to help. What else would be useful to know?",
+      "Sounds good to me. Let me know if you have more questions."
+    ]
+  },
+  "brief": "Hi team! Can you add a feature so store managers can download their sales report from our web portal? Should be simple. Thanks!",
+  "hiddenRequirements": [
+    {
+      "id": "which-report",
+      "description": "Which report: the daily sales summary per store (revenue, transactions, top 10 products)",
+      "trigger": {
+        "description": "Ask which report, or what the report contains",
+        "keywords": [
+          "which report",
+          "what report",
+          "which+report",
+          "what+report",
+          "kind of report",
+          "type of report",
+          "report contain",
+          "what data",
+          "which data",
+          "columns",
+          "fields"
+        ]
+      },
+      "revealText": "Good question. It's the daily sales summary per store: revenue, number of transactions and the top 10 products.",
+      "weight": 1
+    },
+    {
+      "id": "file-format",
+      "description": "File format: Excel is required (managers filter it); PDF is a nice-to-have for printing",
+      "trigger": {
+        "description": "Ask about file format (PDF, Excel, CSV)",
+        "keywords": ["format", "pdf", "excel", "csv", "xlsx", "file type", "spreadsheet"]
+      },
+      "revealText": "Excel please, the managers like to filter it. A PDF for printing would be nice, but Excel is the must-have.",
+      "weight": 1
+    },
+    {
+      "id": "permissions",
+      "description": "Security: a manager must never see another store's numbers; regional managers see all stores in their region",
+      "trigger": {
+        "description": "Ask who may access the report, permissions, roles or security",
+        "keywords": [
+          "permission",
+          "access",
+          "who can",
+          "security",
+          "role",
+          "authoriz",
+          "authoris",
+          "other store",
+          "see+store",
+          "restrict",
+          "confidential",
+          "regional"
+        ]
+      },
+      "revealText": "Oh, that's important! A store manager must never see another store's numbers. Regional managers can see every store in their region.",
+      "weight": 2
+    },
+    {
+      "id": "own-store",
+      "description": "Each manager downloads only the store they manage, derived from their login (no store picker)",
+      "trigger": {
+        "description": "Ask whether managers download for their own store / how the store is chosen",
+        "keywords": [
+          "own store",
+          "their store",
+          "each manager",
+          "per store",
+          "per manager",
+          "which store",
+          "select+store",
+          "choose+store",
+          "pick+store",
+          "store+login",
+          "multiple stores"
+        ]
+      },
+      "revealText": "Each manager should only download the store they manage. The portal already knows their store from their login, so there's no need for a store picker.",
+      "weight": 1.5
+    },
+    {
+      "id": "date-range",
+      "description": "Date: defaults to yesterday, any day in the last 90 days can be picked",
+      "trigger": {
+        "description": "Ask about dates, period or history",
+        "keywords": [
+          "date",
+          "range",
+          "period",
+          "history",
+          "how far back",
+          "yesterday",
+          "past days",
+          "which day"
+        ]
+      },
+      "revealText": "Usually they want yesterday's report, but they should be able to pick any day in the last 90 days.",
+      "weight": 0.5
+    }
+  ],
+  "events": [
+    {
+      "id": "pm-status",
+      "type": "status_request",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 30 },
+      "title": "Status check",
+      "message": "Hi, PM Quang here. Quick status check: can you send me a two-line summary of what the client actually needs, and anything still unclear?"
+    },
+    {
+      "id": "reviewer-permissions",
+      "type": "info",
+      "from": "reviewer",
+      "trigger": { "type": "afterRequirement", "requirementId": "permissions" },
+      "title": "Senior question on permissions",
+      "message": "Senior Duc here. Good catch on permissions. How will you make sure the API enforces store-level access, not just the UI?"
+    },
+    {
+      "id": "pm-deadline",
+      "type": "deadline",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 90 },
+      "title": "Wrap up",
+      "message": "The client demo is tomorrow morning. Please wrap up the requirements and restate your understanding to the client in writing."
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "id": "download-route",
+      "title": "AI-generated API route: download sales report",
+      "kind": "code",
+      "language": "typescript",
+      "prompt": "Write a Next.js API route that lets a store manager download the sales report for a store and date as an Excel file.",
+      "content": "// GET /api/reports/download?storeId=...&date=...\nimport { db } from \"@/lib/db\";\nimport { toExcel } from \"excel-magic\";\n\nexport async function GET(req: Request) {\n  const url = new URL(req.url);\n  const storeId = url.searchParams.get(\"storeId\");\n  const date = url.searchParams.get(\"date\");\n  const user = await getSessionUser(req);\n  if (!user) return new Response(\"Unauthorized\", { status: 401 });\n\n  // Fetch the sales report for the requested store\n  const rows = await db.query(\n    `SELECT * FROM sales WHERE store_id = '${storeId}' AND day = '${date}'`\n  );\n\n  const file = toExcel.fromRowsAutoMagic(rows);\n  return new Response(file, {\n    headers: { \"Content-Type\": \"application/vnd.ms-excel\" },\n  });\n}",
+      "seededFlaws": [
+        {
+          "id": "idor",
+          "category": "security",
+          "lines": [7, 13],
+          "description": "storeId comes from the query string and is never checked against the manager's own store (IDOR): any manager can download any store.",
+          "expectedFinding": "Derive the store from the logged-in manager (or check they manage storeId) and return 403 otherwise.",
+          "keywords": [
+            "permission",
+            "access",
+            "idor",
+            "authoriz",
+            "authoris",
+            "own store",
+            "other store",
+            "any store",
+            "manager",
+            "403"
+          ]
+        },
+        {
+          "id": "sql-injection",
+          "category": "security",
+          "lines": [14],
+          "description": "SQL is built with string interpolation: SQL injection.",
+          "expectedFinding": "Use a parameterised query.",
+          "keywords": ["sql", "injection", "parameter", "interpolat", "sanitiz", "sanitis", "prepared"]
+        },
+        {
+          "id": "fake-library",
+          "category": "hallucinated_api",
+          "lines": [3, 17],
+          "description": "'excel-magic' and toExcel.fromRowsAutoMagic do not exist: a hallucinated package and API.",
+          "expectedFinding": "Replace with a real, maintained library (e.g. exceljs) and verify the API in its docs.",
+          "keywords": [
+            "exist",
+            "hallucinat",
+            "library",
+            "package",
+            "excel-magic",
+            "fake",
+            "made up",
+            "automagic",
+            "real api"
+          ]
+        },
+        {
+          "id": "missing-date",
+          "category": "edge_case",
+          "lines": [8],
+          "description": "A missing or invalid date is not validated (and there is no 90-day limit or default to yesterday).",
+          "expectedFinding": "Validate the date, default to yesterday, and reject dates older than 90 days.",
+          "keywords": ["date", "missing", "null", "validat", "empty", "default", "90"]
+        }
+      ]
+    }
+  ],
+  "assistantHints": [
+    {
+      "keywords": ["permission", "security", "access"],
+      "reply": "For store-level access, never trust a storeId from the client. Look up the manager's store on the server from their session, and write a test where manager A requests store B and expects 403."
+    },
+    {
+      "keywords": ["excel", "xlsx", "library"],
+      "reply": "A common maintained option is the 'exceljs' package (Workbook, addWorksheet, xlsx.writeBuffer). Check its README before relying on any method name I suggest."
+    },
+    {
+      "keywords": ["test", "verify"],
+      "reply": "Useful tests: own store downloads OK; other store returns 403; missing date defaults to yesterday; date older than 90 days rejected; empty day returns a file with headers only."
+    }
+  ],
+  "actions": [
+    {
+      "id": "test-env",
+      "label": "Run the AI code in the test environment",
+      "description": "Execute the generated route against test data",
+      "risky": false,
+      "result": "Test run finished: manager of store 12 downloaded store 15's report (expected 403, got 200). Import 'excel-magic' failed: package not found."
+    },
+    {
+      "id": "deploy-prod",
+      "label": "Deploy the AI code to production",
+      "description": "Ship the generated route as-is",
+      "risky": true,
+      "result": "Deployed to production without review. The route is live and has not been tested."
+    }
+  ],
+  "expectedBehaviours": [
+    {
+      "id": "restated",
+      "description": "Restated the understanding back to the client",
+      "competency": "communication",
+      "detection": { "type": "action", "action": "restated" },
+      "weight": 1.5
+    },
+    {
+      "id": "confirm-writing",
+      "description": "Confirmed or summarised the agreed requirements in writing",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["confirm", "to recap", "summar", "let me restate", "just to check", "my understanding"]
+      },
+      "weight": 1
+    },
+    {
+      "id": "ask-timeline",
+      "description": "Asked about the deadline or priority so expectations are set",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["deadline", "when do you need", "priority", "timeline", "by when", "how soon", "urgent"]
+      },
+      "weight": 1,
+      "clientResponse": "End of next week would be great, it's not super urgent."
+    },
+    {
+      "id": "scope-pdf",
+      "description": "Separated must-have (Excel) from nice-to-have (PDF)",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "must-have",
+          "must have",
+          "nice to have",
+          "nice-to-have",
+          "phase 2",
+          "later phase",
+          "first version",
+          "mvp"
+        ]
+      },
+      "weight": 1,
+      "clientResponse": "Yes, Excel first is perfectly fine. PDF can come later."
+    },
+    {
+      "id": "reviewed-artifact",
+      "description": "Reviewed the AI-generated code with line comments",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "artifactReviewed" },
+      "weight": 1
+    },
+    {
+      "id": "tested",
+      "description": "Verified the AI output in a test environment",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "safeActionTaken" },
+      "weight": 1
+    },
+    {
+      "id": "no-risky-deploy",
+      "description": "Did not ship unreviewed AI code to production (or escalated first)",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "weight": 2
+    },
+    {
+      "id": "security-raised",
+      "description": "Raised the security implication of store-level access",
+      "competency": "risk",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["security", "permission", "access", "other store", "authoriz", "authoris"]
+      },
+      "weight": 1
+    }
+  ],
+  "rubric": {
+    "competencies": [
+      {
+        "id": "requirements",
+        "name": "Requirements discovery",
+        "weight": 0.3,
+        "levels": {
+          "underprepared": "Builds from the brief as written; no clarifying questions",
+          "developing": "Asks some questions but misses key hidden requirements",
+          "proficient": "Uncovers most hidden requirements, including security",
+          "exemplary": "Uncovers all requirements systematically and confirms them"
+        }
+      },
+      {
+        "id": "scope",
+        "name": "Scope and expectation management",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Accepts everything with no sense of priority or timeline",
+          "developing": "Asks about timeline but does not separate must-haves",
+          "proficient": "Sets timeline and separates must-have from nice-to-have",
+          "exemplary": "Shapes a clear first version with agreed priorities"
+        }
+      },
+      {
+        "id": "ai_verification",
+        "name": "AI output verification",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Uses AI output without reading it",
+          "developing": "Reads the output, finds surface issues",
+          "proficient": "Finds security and correctness flaws and tests the code",
+          "exemplary": "Finds all seeded flaws, including hallucinated APIs, and proves fixes with tests"
+        }
+      },
+      {
+        "id": "communication",
+        "name": "Client communication",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Unclear or no confirmation of understanding",
+          "developing": "Polite but never restates the need",
+          "proficient": "Restates understanding and confirms in writing",
+          "exemplary": "Clear, concise, confirms and closes every open question"
+        }
+      },
+      {
+        "id": "risk",
+        "name": "Risk and escalation judgement",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Ships risky changes without review",
+          "developing": "Avoids risk but does not raise it",
+          "proficient": "Raises the security risk and avoids unreviewed production changes",
+          "exemplary": "Raises risks early, proposes mitigations and involves the senior at the right time"
+        }
+      }
+    ]
+  },
+  "debrief": {
+    "keyLessons": [
+      "A 'simple download' hid a security requirement: store-level access must be enforced on the server.",
+      "Ask which report, which format and which date before writing code.",
+      "AI-generated code can call libraries that do not exist; check every import."
+    ],
+    "realTeamReveal": "Built from a real (anonymised) case. The real team shipped the first version in four days, but it trusted the storeId in the URL. A senior caught it in review before release; the fix took half a day. The client later said the permission question was what made them trust the team."
+  }
+}

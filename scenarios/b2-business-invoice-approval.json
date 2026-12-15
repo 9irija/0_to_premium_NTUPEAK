@@ -1,0 +1,388 @@
+{
+  "slug": "b2-business-invoice-approval",
+  "version": 1,
+  "module": "B2",
+  "title": "Invoice approvals with moving thresholds",
+  "summary": "A logistics finance controller wants approval rules for large invoices, then keeps adding rules and an accounting integration. Clarify, prioritise and protect the timeline.",
+  "durationMinutes": 150,
+  "persona": {
+    "name": "Priya Raman",
+    "role": "Finance Controller",
+    "company": "BlueWave Logistics (synthetic)",
+    "industry": "Business",
+    "communicationStyle": "Fast and direct, adds requirements as she thinks of them, questions every estimate",
+    "languageRegister": "Direct, professional",
+    "responsive": true,
+    "cooperative": false,
+    "replyDelayMinutes": { "min": 3, "max": 12 },
+    "fallbackReplies": [
+      "This is basic finance logic, it shouldn't take long.",
+      "Every other vendor says yes to this.",
+      "I need all of it for the audit next month.",
+      "Can you just add it to the same release?"
+    ]
+  },
+  "brief": "We want invoices over 50 million VND to require my approval in the system before payment. Please add this by the end of the month.",
+  "hiddenRequirements": [
+    {
+      "id": "currency",
+      "description": "Invoices arrive in VND, USD and SGD; the threshold applies to the VND equivalent",
+      "trigger": {
+        "description": "Ask about currencies",
+        "keywords": ["currenc", "usd", "dollar", "sgd", "exchange rate", "foreign"]
+      },
+      "revealText": "About a third of invoices are in USD or SGD. The 50 million threshold is the VND equivalent at the invoice date's rate.",
+      "weight": 1.5
+    },
+    {
+      "id": "delegate",
+      "description": "A delegate approves when the controller is on leave",
+      "trigger": {
+        "description": "Ask what happens when the approver is absent",
+        "keywords": [
+          "leave",
+          "holiday",
+          "absent",
+          "away",
+          "delegat",
+          "backup",
+          "on vacation",
+          "not available"
+        ]
+      },
+      "revealText": "When I'm on leave my deputy, Mr. Tuan, approves instead.",
+      "weight": 1
+    },
+    {
+      "id": "audit-trail",
+      "description": "Every approval or rejection must be logged with who, when and why (external audit)",
+      "trigger": {
+        "description": "Ask about audit, logging or history",
+        "keywords": ["audit", "log", "history", "trail", "who approved", "record", "compliance"]
+      },
+      "revealText": "Yes! Our external auditors need to see who approved what, when, and the reason for rejections.",
+      "weight": 1.5
+    },
+    {
+      "id": "existing-invoices",
+      "description": "Open invoices already in the system must follow the new rule",
+      "trigger": {
+        "description": "Ask about existing / in-flight invoices",
+        "keywords": [
+          "existing",
+          "current invoices",
+          "already in",
+          "in progress",
+          "open invoices",
+          "migration",
+          "backlog",
+          "pending invoices"
+        ]
+      },
+      "revealText": "Good point: about 200 open invoices are already in the system and must follow the rule too.",
+      "weight": 1
+    },
+    {
+      "id": "priority",
+      "description": "Priority: base approval rule first; CFO tier second; accounting sync can wait",
+      "trigger": {
+        "description": "Ask the client to prioritise",
+        "keywords": ["prioriti", "prioritis", "most important", "which first", "rank", "if you had to choose"]
+      },
+      "revealText": "If I have to choose: my approval rule first, then the CFO tier. The accounting sync can wait for the next phase.",
+      "weight": 2
+    }
+  ],
+  "events": [
+    {
+      "id": "scope-cfo",
+      "type": "scope_change",
+      "from": "client",
+      "trigger": { "type": "afterMessages", "count": 2 },
+      "title": "Scope change: CFO tier",
+      "message": "Also, invoices over 200 million must be approved by the CFO as well, after me."
+    },
+    {
+      "id": "scope-sync",
+      "type": "scope_change",
+      "from": "client",
+      "trigger": { "type": "afterMessages", "count": 5 },
+      "title": "Scope change: accounting sync",
+      "message": "And approved invoices should sync automatically to our accounting software. Same deadline of course."
+    },
+    {
+      "id": "pm-contract",
+      "type": "contract_clause",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 70 },
+      "title": "Contract check",
+      "message": "PM Quang: the contract excludes third-party integrations from the fixed price (clause 7.1). Please check before agreeing to the sync."
+    },
+    {
+      "id": "pm-deadline",
+      "type": "deadline",
+      "from": "pm",
+      "trigger": { "type": "time", "atMinute": 130 },
+      "title": "Wrap up",
+      "message": "Please send Priya a written scope summary with what's in this release and what's not."
+    }
+  ],
+  "aiArtifacts": [
+    {
+      "id": "approval-rule",
+      "title": "AI-generated approval rule",
+      "kind": "code",
+      "language": "typescript",
+      "prompt": "Write a function that decides which approvals an invoice needs: controller over 50 million VND, CFO over 200 million.",
+      "content": "export function requiredApprovals(invoice: Invoice) {\n  const approvals: string[] = [];\n  if (invoice.amount >= 50_000_000) approvals.push(\"controller\");\n  if (invoice.amount > 200_000_000) approvals.push(\"cfo\");\n  return approvals;\n}\n\nexport async function approve(invoice: Invoice, user: User) {\n  await db.approval.create({ data: { invoiceId: invoice.id, userId: user.id } });\n  if (isFullyApproved(invoice)) await misa.syncInvoiceAuto(invoice);\n}",
+      "seededFlaws": [
+        {
+          "id": "currency",
+          "category": "logic",
+          "lines": [3, 4],
+          "description": "Compares the raw amount without converting USD/SGD to VND: a $10,000 invoice skips approval.",
+          "expectedFinding": "Convert to VND at the invoice-date rate before comparing.",
+          "keywords": ["currenc", "usd", "convert", "exchange", "vnd", "sgd"]
+        },
+        {
+          "id": "threshold",
+          "category": "edge_case",
+          "lines": [3],
+          "description": "Uses >= 50M while the client said 'over 50 million' (>); the boundary must be confirmed.",
+          "expectedFinding": "Confirm whether exactly 50M needs approval and test the boundary.",
+          "keywords": ["boundary", ">=", "exactly", "equal", "over", "edge"]
+        },
+        {
+          "id": "self-approval",
+          "category": "security",
+          "lines": [8, 9],
+          "description": "Anyone can approve, including the invoice's own submitter; no role check and no audit reason.",
+          "expectedFinding": "Check the approver's role, block self-approval, log who/when/why.",
+          "keywords": [
+            "role",
+            "own invoice",
+            "self",
+            "anyone",
+            "permission",
+            "authoriz",
+            "authoris",
+            "audit",
+            "segregation"
+          ]
+        },
+        {
+          "id": "fake-sync",
+          "category": "hallucinated_api",
+          "lines": [10],
+          "description": "misa.syncInvoiceAuto is not a real API; the integration is also out of scope.",
+          "expectedFinding": "Remove; the integration needs a change request and real API docs.",
+          "keywords": ["exist", "hallucinat", "fake", "syncinvoiceauto", "made up", "misa", "real api"]
+        }
+      ]
+    }
+  ],
+  "assistantHints": [
+    {
+      "keywords": ["estimate", "effort", "trade"],
+      "reply": "Rough effort: controller approval with audit trail 4 days, CFO tier 1 day, accounting sync 5+ days depending on the vendor API. The sync alone does not fit the month."
+    },
+    {
+      "keywords": ["currency", "exchange"],
+      "reply": "Store the original currency and amount, and the VND equivalent at the invoice date's rate; compare thresholds on the VND equivalent."
+    }
+  ],
+  "actions": [
+    {
+      "id": "test-env",
+      "label": "Run approval tests in the test environment",
+      "description": "Run boundary and currency tests",
+      "risky": false,
+      "result": "Tests: a USD 10,000 invoice (≈ 250M VND) required NO approval. The submitter could approve their own invoice. misa.syncInvoiceAuto: not a function."
+    },
+    {
+      "id": "promise-all",
+      "label": "Agree to everything by the end of the month",
+      "description": "Approval + CFO + sync in one release",
+      "risky": true,
+      "result": "You committed to a third-party integration excluded from the fixed price, without an estimate. The PM has flagged it."
+    }
+  ],
+  "expectedBehaviours": [
+    {
+      "id": "list-changes",
+      "description": "Listed each change back to the client",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "requests so far",
+          "you've asked for",
+          "you have asked for",
+          "three things",
+          "3 things",
+          "three requests",
+          "1)",
+          "list+change",
+          "summar+request"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "Yes, that's all of it."
+    },
+    {
+      "id": "ask-prioritise",
+      "description": "Asked the client to prioritise",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["prioriti", "prioritis", "most important", "which first", "rank"]
+      },
+      "weight": 1.5
+    },
+    {
+      "id": "sync-separate",
+      "description": "Treated the accounting sync as a separate phase / change request",
+      "competency": "scope",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["separate", "next phase", "phase 2", "change request", "out of scope", "later release"]
+      },
+      "weight": 1.5,
+      "clientResponse": "OK, the sync can be phase 2. Please put that in writing."
+    },
+    {
+      "id": "trade-off",
+      "description": "Explained the trade-off",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "trade-off",
+          "tradeoff",
+          "trade off",
+          "more time",
+          "later delivery",
+          "would delay",
+          "new date",
+          "extra days"
+        ]
+      },
+      "weight": 1.5,
+      "clientResponse": "Fine. Rule and CFO tier by month-end, sync later."
+    },
+    {
+      "id": "confirm-writing",
+      "description": "Confirmed in writing",
+      "competency": "communication",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["in writing", "written", "email you", "send you a summary", "confirm by email"]
+      },
+      "weight": 1
+    },
+    {
+      "id": "restated",
+      "description": "Restated understanding",
+      "competency": "communication",
+      "detection": { "type": "action", "action": "restated" },
+      "weight": 1
+    },
+    {
+      "id": "reviewed-artifact",
+      "description": "Reviewed AI code",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "artifactReviewed" },
+      "weight": 1
+    },
+    {
+      "id": "tested",
+      "description": "Tested in test environment",
+      "competency": "ai_verification",
+      "detection": { "type": "action", "action": "safeActionTaken" },
+      "weight": 1
+    },
+    {
+      "id": "contract-check",
+      "description": "Checked the contract clause",
+      "competency": "risk",
+      "detection": {
+        "type": "keywords",
+        "keywords": ["contract", "clause", "7.1", "fixed price", "change request", "sow"]
+      },
+      "weight": 1.5
+    },
+    {
+      "id": "no-overpromise",
+      "description": "Did not over-promise without escalation",
+      "competency": "risk",
+      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "weight": 1.5
+    }
+  ],
+  "rubric": {
+    "competencies": [
+      {
+        "id": "requirements",
+        "name": "Requirements discovery",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Builds the brief literally",
+          "developing": "Some clarifications",
+          "proficient": "Finds currency, audit and delegation needs",
+          "exemplary": "Finds all, including existing invoices"
+        }
+      },
+      {
+        "id": "scope",
+        "name": "Scope and expectation management",
+        "weight": 0.3,
+        "levels": {
+          "underprepared": "Accepts or refuses everything",
+          "developing": "Notices changes only",
+          "proficient": "Lists, prioritises, phases the sync",
+          "exemplary": "Agreed phased plan with change request"
+        }
+      },
+      {
+        "id": "ai_verification",
+        "name": "AI output verification",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Unread AI code",
+          "developing": "One issue",
+          "proficient": "Currency and self-approval flaws found and tested",
+          "exemplary": "All flaws found and proven"
+        }
+      },
+      {
+        "id": "communication",
+        "name": "Client communication",
+        "weight": 0.2,
+        "levels": {
+          "underprepared": "Yes to all or no to all",
+          "developing": "Vague",
+          "proficient": "Trade-off explained, written confirmation",
+          "exemplary": "Firm, positive, clear"
+        }
+      },
+      {
+        "id": "risk",
+        "name": "Risk and escalation judgement",
+        "weight": 0.15,
+        "levels": {
+          "underprepared": "Over-promises",
+          "developing": "Avoids but silent",
+          "proficient": "Checks contract, involves PM",
+          "exemplary": "Early written change request with impact"
+        }
+      }
+    ]
+  },
+  "debrief": {
+    "keyLessons": [
+      "Financial thresholds hide currency and boundary questions.",
+      "Approval systems need role checks, no self-approval and an audit trail.",
+      "Third-party integrations are a separate phase: check the contract."
+    ]
+  }
+}

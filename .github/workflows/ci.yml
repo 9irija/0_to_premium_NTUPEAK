@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ztp
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ztp
+      AUTH_SECRET: ci-secret-not-for-production-0123456789abcdef
+      AUTH_TRUST_HOST: "true"
+      LLM_PROVIDER: mock
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      NEXT_PUBLIC_FEATURE_VOICE: "true"
+      DEMO_FRESHER_EMAIL: linh@zerotopremium.dev
+      DEMO_FRESHER_PASSWORD: linh-demo-123
+      DEMO_MENTOR_EMAIL: minh@zerotopremium.dev
+      DEMO_MENTOR_PASSWORD: minh-demo-123
+      DEMO_ADMIN_EMAIL: admin@zerotopremium.dev
+      DEMO_ADMIN_PASSWORD: admin-demo-123
+      DEMO_DEFAULT_PASSWORD: fresher-demo-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Push schema and seed
+        run: npm run db:seed
+      - name: Build
+        run: npm run build
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
