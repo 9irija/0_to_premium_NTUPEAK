@@ -18,7 +18,12 @@ export function DemoBanner({ role }: { role: Role | null }) {
             <button
               key={r}
               disabled={pending || r === role}
-              onClick={() => start(() => demoLoginAction(r))}
+              onClick={() =>
+                start(async () => {
+                  const res = await demoLoginAction(r);
+                  if (res?.error) window.alert(res.error);
+                })
+              }
               className="rounded px-2 py-0.5 hover:bg-white/15 disabled:bg-white/20 disabled:font-semibold"
             >
               {r === "FRESHER" ? "Linh" : r === "MENTOR" ? "Minh" : "Admin"}

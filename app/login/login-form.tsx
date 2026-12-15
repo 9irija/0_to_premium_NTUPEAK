@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { loginAction, demoLoginAction } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/feedback";
 export function LoginForm({ demo }: { demo: boolean }) {
   const [state, action, pending] = useActionState(loginAction, undefined);
   const [demoPending, startDemo] = useTransition();
+  const [demoError, setDemoError] = useState<string>();
   return (
     <Card>
       <CardHeader>
@@ -45,13 +46,22 @@ export function LoginForm({ demo }: { demo: boolean }) {
                   type="button"
                   variant="secondary"
                   disabled={demoPending}
-                  onClick={() => startDemo(() => demoLoginAction(role))}
+                  onClick={() =>
+                    startDemo(async () => {
+                      setDemoError((await demoLoginAction(role))?.error);
+                    })
+                  }
                   data-testid={`demo-${role.toLowerCase()}`}
                 >
                   {label}
                 </Button>
               ))}
             </div>
+            {demoError && (
+              <Alert tone="bad" className="mt-3">
+                {demoError}
+              </Alert>
+            )}
           </div>
         )}
       </CardContent>

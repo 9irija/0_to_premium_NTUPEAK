@@ -97,7 +97,11 @@ export function Tour({ role }: { role: Role | null }) {
     if (!s) return close();
     window.localStorage.setItem(KEY, String(n));
     setStep(n);
-    if (role !== s.role) start(() => demoLoginAction(s.role, s.path));
+    if (role !== s.role)
+      start(async () => {
+        const res = await demoLoginAction(s.role, s.path);
+        if (res?.error) window.alert(res.error);
+      });
     else router.push(s.path);
   }
 

@@ -29,35 +29,51 @@ export async function loginAction(_prev: { error?: string } | undefined, formDat
   }
 }
 
-/** Synthetic demo logins. Defaults match prisma/seed, so a deploy works without setting DEMO_* vars. */
-const DEMO: Record<string, [string, string]> = {
-  FRESHER: [
-    process.env.DEMO_FRESHER_EMAIL || "linh@zerotopremium.dev",
-    process.env.DEMO_FRESHER_PASSWORD || "linh-demo-123",
-  ],
-  MENTOR: [
-    process.env.DEMO_MENTOR_EMAIL || "minh@zerotopremium.dev",
-    process.env.DEMO_MENTOR_PASSWORD || "minh-demo-123",
-  ],
-  ADMIN: [
-    process.env.DEMO_ADMIN_EMAIL || "admin@zerotopremium.dev",
-    process.env.DEMO_ADMIN_PASSWORD || "admin-demo-123",
-  ],
+type DemoRole = "FRESHER" | "MENTOR" | "ADMIN";
+
+/** Synthetic demo logins, matching prisma/seed. A deploy works without any DEMO_* variables. */
+const DEMO_DEFAULTS: Record<DemoRole, [string, string]> = {
+  FRESHER: ["linh@zerotopremium.dev", "linh-demo-123"],
+  MENTOR: ["minh@zerotopremium.dev", "minh-demo-123"],
+  ADMIN: ["admin@zerotopremium.dev", "admin-demo-123"],
 };
 
-/** One-click demo sign-in (only when NEXT_PUBLIC_DEMO_MODE=true). */
-export async function demoLoginAction(role: "FRESHER" | "MENTOR" | "ADMIN", redirectTo?: string) {
-  if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") throw new Error("Demo mode is off.");
-  const [email, password] = DEMO[role] ?? [];
-  if (!email || !password) throw new Error("Demo credentials are not configured.");
-  await signIn("credentials", {
-    email,
-    password,
-    redirectTo:
-      redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
-        ? redirectTo
-        : await homeFor(email),
-  });
+/** Read an env value, dropping whitespace and quotes pasted into a hosting dashboard by mistake. */
+function cleanEnv(name: string): string | undefined {
+  const v = process.env[name]?.trim().replace(/^["']|["']$/g, "");
+  return v || undefined;
+}
+
+function demoCandidates(role: DemoRole): [string, string][] {
+  const [email, password] = DEMO_DEFAULTS[role];
+  const fromEnv: [string, string] = [
+    cleanEnv(`DEMO_${role}_EMAIL`) ?? email,
+    cleanEnv(`DEMO_${role}_PASSWORD`) ?? password,
+  ];
+  const same = fromEnv[0] === email && fromEnv[1] === password;
+  return same ? [fromEnv] : [fromEnv, [email, password]];
+}
+
+/**
+ * One-click demo sign-in (only when NEXT_PUBLIC_DEMO_MODE=true). Returns an error message instead of
+ * throwing, so a misconfigured deploy shows a readable message rather than a crash page.
+ */
+export async function demoLoginAction(role: DemoRole, redirectTo?: string): Promise<{ error?: string }> {
+  if (cleanEnv("NEXT_PUBLIC_DEMO_MODE") !== "true") return { error: "Demo mode is off on this server." };
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : undefined;
+  for (const [email, password] of demoCandidates(role)) {
+    try {
+      await signIn("credentials", { email, password, redirectTo: safeRedirect ?? (await homeFor(email)) });
+      return {};
+    } catch (err) {
+      if (!(err instanceof AuthError)) throw err; // includes the success redirect
+      console.error(`[demo-login] ${role} sign-in rejected for ${email}: ${err.type}`);
+    }
+  }
+  return {
+    error: "Demo sign-in failed. The demo accounts may not be seeded in this database (run npm run db:seed).",
+  };
 }
 
 export async function logoutAction() {
