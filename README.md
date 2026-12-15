@@ -130,7 +130,7 @@ prisma/              schema + seed (Linh's journey, batches, alumni tips)
 scenarios/           versioned scenario JSON
 scripts/             embedded DB + dev/seed orchestration
 tests/unit, tests/e2e
-docs/                original product prompt
+docs/                deployment guide (DEPLOY_VERCEL.md)
 ```
 
 See [BUILD_SUMMARY.md](BUILD_SUMMARY.md) for what was built, how it maps to the brief, and its known limitations.

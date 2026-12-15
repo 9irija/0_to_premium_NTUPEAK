@@ -9,3 +9,10 @@ playwright-report
 test-results
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude / AI assistant files (kept local, never pushed)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.claude.json
+*claude_code_prompt*.md

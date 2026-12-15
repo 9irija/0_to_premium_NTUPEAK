@@ -1,6 +1,6 @@
 # 0 to Premium: what was built
 
-This file summarises the build of the **0 to Premium** onboarding simulator from the brief in [`docs/0_to_premium_claude_code_prompt.md`](docs/0_to_premium_claude_code_prompt.md). For setup and deployment, see [README.md](README.md).
+This file summarises the build of the **0 to Premium** onboarding simulator from the original product brief. For setup and deployment, see [README.md](README.md).
 
 ## 1. The product in one paragraph
 
