@@ -6,9 +6,9 @@ import { spawn } from "child_process";
 import { ensureLocalDb, loadEnv } from "./local-db";
 
 /** Async (non-blocking) so an in-process embedded database keeps serving while the CLI runs. */
-function run(command: string) {
+function run(command: string, env: NodeJS.ProcessEnv = process.env) {
   return new Promise<void>((resolve, reject) => {
-    const child = spawn(command, { stdio: "inherit", shell: true });
+    const child = spawn(command, { stdio: "inherit", shell: true, env });
     child.on("exit", (code) =>
       code === 0 ? resolve() : reject(new Error(`${command} exited with ${code}`)),
     );
@@ -20,8 +20,14 @@ async function main() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set. Copy .env.example to .env first.");
   const local = await ensureLocalDb();
   try {
-    console.log("[db] pushing schema…");
-    await run("npx prisma db push --skip-generate --accept-data-loss");
+    // Schema changes go over a direct connection when one is provided (Neon: DATABASE_URL_UNPOOLED);
+    // the app itself uses the pooled DATABASE_URL.
+    const direct = process.env.DATABASE_URL_UNPOOLED;
+    console.log(`[db] pushing schema${direct ? " (direct connection)" : ""}…`);
+    await run(
+      "npx prisma db push --skip-generate --accept-data-loss",
+      direct ? { ...process.env, DATABASE_URL: direct } : process.env,
+    );
     const { runSeed } = await import("../prisma/seed/index");
     await runSeed();
   } finally {

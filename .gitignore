@@ -2,7 +2,8 @@ node_modules
 .next
 .next-*
 .env
-.env.local
+.env.*
+!.env.example
 .pglite
 coverage
 playwright-report
@@ -16,3 +17,4 @@ CLAUDE.md
 CLAUDE.local.md
 .claude.json
 *claude_code_prompt*.md
+.neon

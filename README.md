@@ -15,6 +15,12 @@ npm run dev                   # http://localhost:3000
 
 You don't need Docker or a Postgres install. When `DATABASE_URL` points at `127.0.0.1:5433`, `npm run dev` / `npm run db:seed` start an embedded PGlite server automatically, with its data in `./.pglite`. Point `DATABASE_URL` anywhere else (Neon, Docker, CI) and the embedded server is skipped.
 
+### Using Neon instead (current setup on this machine)
+
+This project is linked to a Neon project (see `neon.ts`). `neon init` wrote `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) into `.env`, so `npm run dev` and `npm run db:seed` use Neon and skip the embedded server. `db:seed` pushes the schema over `DATABASE_URL_UNPOOLED` when it is set, then seeds through the pooled URL. Neon's pooler works with Prisma without `pgbouncer=true`.
+
+To go back to the embedded database, set `DATABASE_URL` to the local URL from `.env.example` and remove `DATABASE_URL_UNPOOLED`.
+
 ### Demo accounts
 
 | Role                             | Email                    | Password         |

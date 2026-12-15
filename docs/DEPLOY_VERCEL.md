@@ -26,11 +26,13 @@ git push -u origin master
 
 ## 2. Create the database (Neon)
 
+> **Already done on this machine.** The app is linked to the Neon project `wispy-butterfly-04966572` and it is seeded. The connection strings are in your local `.env` (`DATABASE_URL` is pooled, `DATABASE_URL_UNPOOLED` is direct). Copy them from there or from the Neon console, skip to step 4, and re-run `npm run db:seed` whenever you want to reset the demo.
+
 1. In Neon, create a project. Pick a region close to your users, such as **AWS Asia Pacific (Singapore)** for Vietnam.
 2. Open **Connection details**. You need two connection strings:
    - **Pooled** (the host contains `-pooler`): for the running app.
    - **Direct** (no `-pooler`): for creating tables and seeding.
-3. Add `&pgbouncer=true&connection_limit=1` to the end of the **pooled** string. Prisma needs this behind Neon's pooler.
+3. Optional: if you see `prepared statement ... already exists` errors, add `&pgbouncer=true&connection_limit=1` to the end of the **pooled** string. Current Neon poolers work with Prisma without it.
 
 Pooled (app) example:
 
@@ -67,6 +69,7 @@ The command line value overrides `.env`, so your local setup stays unchanged. Re
 | Name                                           | Value                                                                                                   |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                                 | the **pooled** Neon string from step 2                                                                  |
+| `DATABASE_URL_UNPOOLED`                        | optional: the **direct** Neon string (only used by `npm run db:seed` for schema pushes)                 |
 | `AUTH_SECRET`                                  | a long random string: run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `AUTH_TRUST_HOST`                              | `true`                                                                                                  |
 | `LLM_PROVIDER`                                 | `gemini` (or `mock` for a fully offline demo)                                                           |
