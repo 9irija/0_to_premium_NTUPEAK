@@ -71,6 +71,7 @@ test("Linh's seeded journey shows her TFAD and customer-ready status", async ({ 
   await page.goto("/fresher/simulator/latest/B3");
   await expect(page).toHaveURL(/\/debrief$/);
   await expect(page.getByText(/Quality of AI verification · 4\/4 seeded flaws found/)).toBeVisible();
+  await expect(page.getByTestId("listen-debrief")).toBeVisible();
   const md = await page.request.get(
     (await page.getByRole("link", { name: "View evidence pack" }).getAttribute("href"))!.replace(
       "/fresher/evidence/",

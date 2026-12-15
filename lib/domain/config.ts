@@ -113,6 +113,14 @@ export const businessRules = {
   validation: {
     minSampleSize: 5,
   },
+
+  /** Stage A training: security induction first (gates the viva and simulator), then one domain track. */
+  training: {
+    securityPassMark: 80,
+    domainQuizPassMark: 75,
+    /** Security induction must be passed before these can start. */
+    securityGates: ["viva", "simulator"] as const,
+  },
 } as const;
 
 export type BusinessRules = typeof businessRules;

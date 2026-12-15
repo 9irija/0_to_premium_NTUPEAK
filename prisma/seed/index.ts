@@ -20,6 +20,8 @@ import { computeTfad } from "@/lib/domain/tfad";
 import { loadScenarioFiles } from "@/lib/scenarios/load";
 import type { Scenario } from "@/lib/scenarios/schema";
 import * as sim from "@/lib/services/simulator";
+import { DOMAIN_KEYS, getDomain, lessonId, quizId, type DomainKey } from "@/lib/training/domains";
+import { SECURITY_LESSONS, SECURITY_QUIZ } from "@/lib/training/security";
 import { COURSE } from "./course";
 import { linhScripts } from "./linh";
 import { TIPS } from "./tips";
@@ -52,6 +54,8 @@ const EVIDENCE_POOL: Record<string, string> = {
 async function wipe() {
   const tables = [
     "AuditLog",
+    "QuizAttempt",
+    "LessonProgress",
     "ReviewItem",
     "ScoreOverride",
     "Judgement",
@@ -110,6 +114,60 @@ function vivaCompetencies(target: number): CompetencyResult[] {
     }),
     { minOverallExclusive: 75, forbiddenLevel: "Underprepared" },
   ).competencies;
+}
+
+/**
+ * Training history: security induction (lessons + passed quiz) and optionally a domain track.
+ * `upTo` controls how far the fresher got: "none" | "security" | "domain-partial" | "complete".
+ */
+async function seedTraining(
+  userId: string,
+  domain: DomainKey | null,
+  start: Date,
+  upTo: "none" | "security" | "domain-partial" | "complete" = "complete",
+) {
+  if (upTo === "none") return;
+  await prisma.lessonProgress.createMany({
+    data: SECURITY_LESSONS.map((l) => ({
+      userId,
+      lessonId: lessonId("security", l.key),
+      completedAt: start,
+    })),
+  });
+  await prisma.quizAttempt.create({
+    data: {
+      userId,
+      quizId: quizId("security"),
+      score: 90,
+      passed: true,
+      answers: Object.fromEntries(
+        SECURITY_QUIZ.map((q, i) => [q.id, i === 3 ? (q.answer + 1) % 4 : q.answer]),
+      ),
+      createdAt: addDays(start, 1),
+    },
+  });
+  if (!domain || upTo === "security") return;
+  await prisma.user.update({ where: { id: userId }, data: { domain } });
+  const track = getDomain(domain)!;
+  const lessons = upTo === "domain-partial" ? track.lessons.slice(0, 2) : track.lessons;
+  await prisma.lessonProgress.createMany({
+    data: lessons.map((l, i) => ({
+      userId,
+      lessonId: lessonId(domain, l.key),
+      completedAt: addDays(start, 2 + i),
+    })),
+  });
+  if (upTo === "complete")
+    await prisma.quizAttempt.create({
+      data: {
+        userId,
+        quizId: quizId(domain),
+        score: 100,
+        passed: true,
+        answers: Object.fromEntries(track.quiz.map((q) => [q.id, q.answer])),
+        createdAt: addDays(start, 7),
+      },
+    });
 }
 
 async function createJudgement(data: {
@@ -374,6 +432,8 @@ async function main() {
     { stage: "C2", enteredAt: day("2026-10-19"), exitedAt: day("2026-11-13") },
     { stage: "C3", enteredAt: day("2026-11-16"), exitedAt: null },
   ]);
+  // Security induction on day one, then the Retail domain track (her simulator work is retail).
+  await seedTraining(linh.id, "retail", linhStart);
 
   // Stage A viva (adaptive: one follow-up on AI literacy).
   const vivaTurns = [
@@ -700,11 +760,18 @@ async function main() {
     stage: StageId;
     skill: number;
     mentor: "minh" | "thu";
-    special?: "viva-fail" | "two-c" | "pending-pack";
+    special?: "viva-fail" | "two-c" | "pending-pack" | "training-in-progress";
   }
   const specs: Spec[] = [
     { name: "Nguyen Van Hoang", batch: "b2", stage: "A", skill: 0.25, mentor: "minh", special: "viva-fail" },
-    { name: "Le Thi Mai", batch: "b2", stage: "A", skill: 0.4, mentor: "thu" },
+    {
+      name: "Le Thi Mai",
+      batch: "b2",
+      stage: "A",
+      skill: 0.4,
+      mentor: "thu",
+      special: "training-in-progress",
+    },
     { name: "Tran Minh Tuan", batch: "b2", stage: "B", skill: 0.2, mentor: "minh", special: "two-c" },
     { name: "Pham Bao Ngoc", batch: "b2", stage: "B", skill: 0.65, mentor: "minh", special: "pending-pack" },
     { name: "Vo Quoc Bao", batch: "b2", stage: "C1", skill: 0.55, mentor: "thu" },
@@ -739,7 +806,7 @@ async function main() {
     { id: linh.id, stage: "C3", batchId: batch2.id },
   ];
 
-  for (const spec of specs) {
+  for (const [specIndex, spec] of specs.entries()) {
     const start = spec.batch === "b1" ? day("2026-03-02") : day("2026-08-17");
     const mentorId = spec.mentor === "minh" ? minh.id : thu.id;
     const slow = 1.4 - spec.skill * 0.6; // lower skill → longer stages
@@ -772,6 +839,12 @@ async function main() {
     });
     allFreshers.push({ id: u.id, stage: spec.stage, batchId: spec.batch === "b1" ? batch1.id : batch2.id });
     await recordStages(u.id, mentorId, timeline);
+    await seedTraining(
+      u.id,
+      DOMAIN_KEYS[specIndex % DOMAIN_KEYS.length]!,
+      start,
+      spec.special === "training-in-progress" ? "domain-partial" : "complete",
+    );
 
     // Stage A viva
     if (spec.special === "viva-fail") {
@@ -1017,6 +1090,23 @@ async function main() {
       await setFeedbackEmbedding(fb.id, `${m} ${tip}`);
     }
   }
+
+  // A brand-new joiner who has not done the security induction yet (shows the gate in the demo).
+  const newJoiner = await prisma.user.create({
+    data: {
+      email: "vy.new@zerotopremium.dev",
+      name: "Nguyen Thi Thao Vy",
+      role: "FRESHER",
+      stage: "A",
+      stageEnteredAt: day("2026-12-14"),
+      startDate: day("2026-12-14"),
+      batchId: batch2.id,
+      mentorId: minh.id,
+      passwordHash: defaultHash,
+    },
+  });
+  await recordStages(newJoiner.id, minh.id, [{ stage: "A", enteredAt: day("2026-12-14"), exitedAt: null }]);
+  await seedTraining(newJoiner.id, null, day("2026-12-14"), "none");
 
   const counts = await Promise.all([
     prisma.user.count(),

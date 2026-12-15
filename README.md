@@ -17,14 +17,25 @@ You don't need Docker or a Postgres install. When `DATABASE_URL` points at `127.
 
 ### Demo accounts
 
-| Role                         | Email                   | Password         |
-| ---------------------------- | ----------------------- | ---------------- |
-| Fresher (Linh, full journey) | linh@zerotopremium.dev  | linh-demo-123    |
-| Mentor (Minh)                | minh@zerotopremium.dev  | minh-demo-123    |
-| PM / Admin                   | admin@zerotopremium.dev | admin-demo-123   |
-| Other synthetic freshers     | _(see seed)_            | fresher-demo-123 |
+| Role                             | Email                    | Password         |
+| -------------------------------- | ------------------------ | ---------------- |
+| Fresher (Linh, full journey)     | linh@zerotopremium.dev   | linh-demo-123    |
+| Mentor (Minh)                    | minh@zerotopremium.dev   | minh-demo-123    |
+| PM / Admin                       | admin@zerotopremium.dev  | admin-demo-123   |
+| New joiner (Vy, no training yet) | vy.new@zerotopremium.dev | fresher-demo-123 |
+| Other synthetic freshers         | _(see seed)_             | fresher-demo-123 |
+
+Sign in as Vy to see the security induction gate from the start.
 
 The login page has one-click demo buttons. A demo banner lets you switch roles and start the **5-minute guided tour**.
+
+## Training (Stage A)
+
+1. **Corporate security induction** comes first for every fresher: 8 short lessons (classification, customer and personal data, accounts and MFA, phishing, devices, source code and AI tools, incident reporting) and a 10-question scenario quiz (pass mark 80%). It unlocks the viva and the simulator. The content is a sample policy; replace it with the company's official ISMS documents (`lib/training/security.ts`).
+2. **Domain track**: Automotive, Healthcare, Finance or Retail & e-commerce, each with lessons, a glossary, questions to ask the client, linked simulator scenarios ("Your domain") and a knowledge check (pass mark 75%). Content lives in `lib/training/domains.ts`.
+3. **AI viva**.
+
+Stage A advancement requires all three. Mentors see each fresher's training status on the fresher page.
 
 ## AI providers
 
@@ -89,15 +100,11 @@ flowchart LR
 | `npm run test:e2e`                      | Playwright journey tests (needs a seeded DB; starts `npm run dev`) |
 | `npm run build`                         | Production build                                                   |
 
-On Windows, if the downloaded Chromium is blocked, use an installed browser: `PW_CHANNEL=chrome npm run test:e2e`. The e2e suite's last test approves Linh's advancement. Run `npm run db:seed` afterwards to reset the demo.
+`E2E_PORT=3100 npm run test:e2e` starts a separate test server (own build folder, always in mock mode), so it can run next to your own `npm run dev`. On Windows, if the downloaded Chromium is blocked, use an installed browser: `PW_CHANNEL=chrome npm run test:e2e`. The e2e suite's last test approves Linh's advancement. Run `npm run db:seed` afterwards to reset the demo.
 
 ## Deploying (Vercel + Neon, free tiers)
 
-1. Create a Neon project and enable the extension: `CREATE EXTENSION IF NOT EXISTS vector;` (`prisma db push` also does this).
-2. Set `DATABASE_URL` to the **pooled** connection string with `sslmode=require`. If you use the Neon pooler (`-pooler` host), append `&pgbouncer=true`.
-3. From your machine, with that URL in `.env`: `npm run db:seed`.
-4. Import the repo into Vercel and set the environment variables `DATABASE_URL`, `AUTH_SECRET`, `LLM_PROVIDER=gemini`, `GOOGLE_GENERATIVE_AI_API_KEY`, `NEXT_PUBLIC_DEMO_MODE` and the `DEMO_*` accounts. The build command is `npm run build`.
-5. For a real pilot, set `NEXT_PUBLIC_DEMO_MODE=false` and change all demo passwords.
+Step-by-step guide: **[docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md)**. In short: create a Neon database, seed it once from your machine with `npm run db:seed` and the Neon URL, import the GitHub repo into Vercel, and set the environment variables. For a real pilot, set `NEXT_PUBLIC_DEMO_MODE=false` and change all demo passwords.
 
 ## Adding a scenario
 

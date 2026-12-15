@@ -53,6 +53,36 @@ export default async function FresherProfile({ params }: { params: Promise<{ fre
         title={f.name}
         description={`${f.email} · ${f.batch?.name ?? "No batch"} · mentor ${f.mentor?.name ?? "–"} · started ${fmtDate(f.startDate)}`}
       />
+      <Card>
+        <CardHeader>
+          <CardTitle>Stage A training</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          <div className="flex items-center gap-2">
+            Security induction
+            <StatusPill
+              ok={Boolean(snap.training?.securityPassed)}
+              okLabel={`Passed · ${snap.training?.securityScore ?? "–"}%`}
+              noLabel="Not passed"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            Domain track
+            {snap.training?.domain ? (
+              <StatusPill
+                ok={
+                  snap.training.domainQuizPassed &&
+                  snap.training.domainLessonsDone >= snap.training.domainLessonsTotal
+                }
+                okLabel={`${snap.training.domainName} · complete`}
+                noLabel={`${snap.training.domainName} · ${snap.training.domainLessonsDone}/${snap.training.domainLessonsTotal} lessons`}
+              />
+            ) : (
+              <StatusPill ok={false} noLabel="Not chosen" />
+            )}
+          </div>
+        </CardContent>
+      </Card>
       <ReadinessPanel
         userId={fresherId}
         approvalSlot={

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { getTrainingState, toTrainingSnapshot } from "./training";
 import type { StageId } from "@/lib/domain/config";
 import type { FresherSnapshot } from "@/lib/domain/gates";
 import { computeTfad } from "@/lib/domain/tfad";
@@ -18,7 +19,9 @@ export async function getFresherSnapshot(userId: string): Promise<FresherSnapsho
     where: { userId },
     select: { module: true, passed: true, valid: true, grade: true, overallScore: true, createdAt: true },
   });
+  const training = toTrainingSnapshot(await getTrainingState(userId));
   return {
+    training,
     stage: u.stage as StageId,
     stageEnteredAt: u.stageEnteredAt,
     judgements,

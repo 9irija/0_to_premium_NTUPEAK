@@ -8,6 +8,7 @@ import { NavLinks, type NavItem } from "./nav-links";
 const NAV: Record<SessionUser["role"], NavItem[]> = {
   FRESHER: [
     { href: "/fresher", label: "Dashboard" },
+    { href: "/fresher/training", label: "Training" },
     { href: "/fresher/viva", label: "Stage A viva" },
     { href: "/fresher/simulator", label: "Flight Simulator" },
     { href: "/fresher/evidence", label: "Evidence packs" },

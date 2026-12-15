@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState, GradeBadge, PageHeader, StatusPill } from "@/components/ui/feedback";
 import { StartVivaButton } from "./start-viva";
 import { fmtDate } from "@/lib/utils";
+import { isSecurityPassed } from "@/lib/services/training";
 
 export default async function VivaPage() {
   const user = await requirePageRole("FRESHER");
@@ -15,6 +16,7 @@ export default async function VivaPage() {
     include: { judgements: { select: { overallScore: true, grade: true, passed: true } } },
   });
   const active = vivas.find((v) => v.status === "ACTIVE");
+  const securityOk = await isSecurityPassed(user.id);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <PageHeader
@@ -34,8 +36,16 @@ export default async function VivaPage() {
             <Link className="text-brand-600 underline" href={`/fresher/viva/${active.id}`}>
               Resume
             </Link>
-          ) : (
+          ) : securityOk ? (
             <StartVivaButton />
+          ) : (
+            <p className="text-sm">
+              Complete the{" "}
+              <Link className="text-brand-600 underline" href="/fresher/training/security">
+                corporate security induction
+              </Link>{" "}
+              first. It unlocks the viva.
+            </p>
           )}
         </CardContent>
       </Card>

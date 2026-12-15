@@ -12,6 +12,7 @@ const KNOWN = [
   "FeedbackError",
   "ForbiddenError",
   "RateLimitError",
+  "TrainingError",
 ];
 
 /** Run an action body, turning expected errors into friendly messages (never leaking internals). */

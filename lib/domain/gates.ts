@@ -26,6 +26,32 @@ export interface FresherSnapshot {
   evidencePacks: { status: string; sessionId: string | null; stageCTaskId: string | null }[];
   explainChecks: { status: string }[];
   tasks: SnapshotTask[];
+  /** Stage A training state. Missing means "not started". */
+  training?: TrainingSnapshot;
+}
+
+export interface TrainingSnapshot {
+  securityPassed: boolean;
+  securityScore: number | null;
+  domain: string | null;
+  domainName: string | null;
+  domainLessonsDone: number;
+  domainLessonsTotal: number;
+  domainQuizPassed: boolean;
+}
+
+export function securityPassed(s: Pick<FresherSnapshot, "training">): boolean {
+  return Boolean(s.training?.securityPassed);
+}
+
+export function domainTrackComplete(s: Pick<FresherSnapshot, "training">): boolean {
+  const t = s.training;
+  return Boolean(
+    t?.domain &&
+    t.domainLessonsTotal > 0 &&
+    t.domainLessonsDone >= t.domainLessonsTotal &&
+    t.domainQuizPassed,
+  );
 }
 
 export interface Criterion {
@@ -126,6 +152,22 @@ export function advancementCriteria(s: FresherSnapshot, rules = businessRules): 
   switch (s.stage) {
     case "A":
       return [
+        {
+          id: "security",
+          label: `Passed the corporate security induction (quiz ≥ ${rules.training.securityPassMark}%)`,
+          met: securityPassed(s),
+          detail: securityPassed(s)
+            ? `Passed with ${s.training?.securityScore ?? "–"}%`
+            : "Security induction not passed yet",
+        },
+        {
+          id: "domain-track",
+          label: "Completed a domain training track (all lessons + knowledge check)",
+          met: domainTrackComplete(s),
+          detail: s.training?.domain
+            ? `${s.training.domainName}: ${s.training.domainLessonsDone}/${s.training.domainLessonsTotal} lessons, knowledge check ${s.training.domainQuizPassed ? "passed" : "not passed"}`
+            : "No domain track chosen yet",
+        },
         {
           id: "viva",
           label: "Passed the Stage A AI viva (score > 75, no competency Underprepared)",

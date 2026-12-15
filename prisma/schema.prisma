@@ -84,14 +84,14 @@ enum ReviewStatus {
 }
 
 model Batch {
-  id               String    @id @default(cuid())
-  name             String    @unique
+  id               String           @id @default(cuid())
+  name             String           @unique
   startDate        DateTime
   /// Historical (pre-programme, time-based) batches only carry a baseline TFAD.
-  isHistorical     Boolean   @default(false)
+  isHistorical     Boolean          @default(false)
   /// Editable baseline TFAD in working days (for historical batches).
   baselineTfadDays Float?
-  createdAt        DateTime  @default(now())
+  createdAt        DateTime         @default(now())
   users            User[]
   feedback         ModuleFeedback[]
 }
@@ -108,6 +108,8 @@ model User {
   /// Time to First Accepted Deliverable, computed automatically (working days).
   tfadDays       Int?
   tfadTaskId     String?
+  /// Stage A domain track (automotive | healthcare | finance | retail), see lib/training/domains.ts.
+  domain         String?
   batchId        String?
   batch          Batch?    @relation(fields: [batchId], references: [id])
   mentorId       String?
@@ -116,18 +118,20 @@ model User {
   createdAt      DateTime  @default(now())
 
   stageHistory   StageHistory[]
-  approvalsGiven StageApproval[] @relation("ApprovalBy")
-  approvals      StageApproval[] @relation("ApprovalFor")
+  approvalsGiven StageApproval[]  @relation("ApprovalBy")
+  approvals      StageApproval[]  @relation("ApprovalFor")
   simSessions    SimSession[]
   evidencePacks  EvidencePack[]
   explainChecks  ExplainCheck[]
   vivas          VivaSession[]
-  stageCTasks    StageCTask[]    @relation("TaskFresher")
-  tasksLogged    StageCTask[]    @relation("TaskLogger")
+  stageCTasks    StageCTask[]     @relation("TaskFresher")
+  tasksLogged    StageCTask[]     @relation("TaskLogger")
   feedback       ModuleFeedback[]
   auditLogs      AuditLog[]
   overrides      ScoreOverride[]
-  reviewItems    ReviewItem[]    @relation("ReviewFresher")
+  lessonProgress LessonProgress[]
+  quizAttempts   QuizAttempt[]
+  reviewItems    ReviewItem[]     @relation("ReviewFresher")
   scenariosMade  Scenario[]
 }
 
@@ -175,28 +179,28 @@ model Scenario {
 }
 
 model SimSession {
-  id                    String        @id @default(cuid())
-  userId                String
-  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scenarioId            String
-  scenario              Scenario      @relation(fields: [scenarioId], references: [id])
-  status                SessionStatus @default(ACTIVE)
-  clockMinutes          Int           @default(0)
-  revealedRequirementIds String[]     @default([])
-  triggeredEventIds     String[]      @default([])
+  id                     String            @id @default(cuid())
+  userId                 String
+  user                   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenarioId             String
+  scenario               Scenario          @relation(fields: [scenarioId], references: [id])
+  status                 SessionStatus     @default(ACTIVE)
+  clockMinutes           Int               @default(0)
+  revealedRequirementIds String[]          @default([])
+  triggeredEventIds      String[]          @default([])
   /// Risky/safe workspace actions taken, in order: [{actionId, atMinute}]
-  actions               Json          @default("[]")
-  restatement           String?
-  restatedAtMinute      Int?
-  escalatedAtMinute     Int?
-  notes                 String        @default("")
-  startedAt             DateTime      @default(now())
-  endedAt               DateTime?
-  messages              SimMessage[]
-  artifactComments      ArtifactComment[]
-  judgements            Judgement[]
-  evidencePacks         EvidencePack[]
-  explainChecks         ExplainCheck[]
+  actions                Json              @default("[]")
+  restatement            String?
+  restatedAtMinute       Int?
+  escalatedAtMinute      Int?
+  notes                  String            @default("")
+  startedAt              DateTime          @default(now())
+  endedAt                DateTime?
+  messages               SimMessage[]
+  artifactComments       ArtifactComment[]
+  judgements             Judgement[]
+  evidencePacks          EvidencePack[]
+  explainChecks          ExplainCheck[]
 
   @@index([userId])
 }
@@ -271,30 +275,30 @@ model ScoreOverride {
 }
 
 model EvidencePack {
-  id             String       @id @default(cuid())
+  id             String         @id @default(cuid())
   userId         String
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionId      String?
-  session        SimSession?  @relation(fields: [sessionId], references: [id], onDelete: SetNull)
-  stageCTaskId   String?      @unique
-  stageCTask     StageCTask?  @relation(fields: [stageCTaskId], references: [id], onDelete: SetNull)
+  session        SimSession?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  stageCTaskId   String?        @unique
+  stageCTask     StageCTask?    @relation(fields: [stageCTaskId], references: [id], onDelete: SetNull)
   title          String
-  understanding  String       @default("")
-  clarifications String       @default("")
-  aiGenerated    String       @default("")
-  verification   String       @default("")
-  changes        String       @default("")
-  risks          String       @default("")
+  understanding  String         @default("")
+  clarifications String         @default("")
+  aiGenerated    String         @default("")
+  verification   String         @default("")
+  changes        String         @default("")
+  risks          String         @default("")
   /// Automatically logged AI prompts and outputs: [{prompt, output, source, at}]
-  aiLog          Json         @default("[]")
+  aiLog          Json           @default("[]")
   /// AI assistant flags: [{section, issue}]
-  aiFlags        Json         @default("[]")
-  status         PackStatus   @default(DRAFT)
+  aiFlags        Json           @default("[]")
+  status         PackStatus     @default(DRAFT)
   mentorComment  String?
   submittedAt    DateTime?
   reviewedAt     DateTime?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
   explainChecks  ExplainCheck[]
 }
 
@@ -326,7 +330,7 @@ model VivaSession {
 }
 
 model CourseChunk {
-  id        String                       @id @default(cuid())
+  id        String                      @id @default(cuid())
   topic     String
   title     String
   content   String
@@ -336,42 +340,42 @@ model CourseChunk {
 }
 
 model StageCTask {
-  id                   String        @id @default(cuid())
-  userId               String
-  user                 User          @relation("TaskFresher", fields: [userId], references: [id], onDelete: Cascade)
-  loggedById           String
-  loggedBy             User          @relation("TaskLogger", fields: [loggedById], references: [id])
-  type                 TaskType
-  title                String
-  client               String
-  startDate            DateTime
-  deliveredDate        DateTime?
-  reviewRounds         Int           @default(0)
-  majorDefectsPre      Int           @default(0)
-  minorDefectsPre      Int           @default(0)
-  majorDefectsPost     Int           @default(0)
-  minorDefectsPost     Int           @default(0)
-  accepted             Boolean       @default(false)
-  firstPassAccepted    Boolean       @default(false)
-  clientFeedbackScore  Int?
+  id                    String        @id @default(cuid())
+  userId                String
+  user                  User          @relation("TaskFresher", fields: [userId], references: [id], onDelete: Cascade)
+  loggedById            String
+  loggedBy              User          @relation("TaskLogger", fields: [loggedById], references: [id])
+  type                  TaskType
+  title                 String
+  client                String
+  startDate             DateTime
+  deliveredDate         DateTime?
+  reviewRounds          Int           @default(0)
+  majorDefectsPre       Int           @default(0)
+  minorDefectsPre       Int           @default(0)
+  majorDefectsPost      Int           @default(0)
+  minorDefectsPost      Int           @default(0)
+  accepted              Boolean       @default(false)
+  firstPassAccepted     Boolean       @default(false)
+  clientFeedbackScore   Int?
   clientFeedbackComment String?
-  moreWorkGiven        Boolean       @default(false)
-  createdAt            DateTime      @default(now())
-  evidencePack         EvidencePack?
+  moreWorkGiven         Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  evidencePack          EvidencePack?
 
   @@index([userId])
 }
 
 model ModuleFeedback {
-  id         String                       @id @default(cuid())
+  id         String                      @id @default(cuid())
   userId     String
-  user       User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
   batchId    String
-  batch      Batch                        @relation(fields: [batchId], references: [id])
+  batch      Batch                       @relation(fields: [batchId], references: [id])
   module     String
   usefulness Int
   tip        String
-  createdAt  DateTime                     @default(now())
+  createdAt  DateTime                    @default(now())
   embedding  Unsupported("vector(256)")?
 
   @@unique([userId, module])
@@ -406,4 +410,29 @@ model AuditLog {
   createdAt  DateTime @default(now())
 
   @@index([entityType, entityId])
+}
+
+/// A completed training lesson (security induction or domain track), keyed "track:lesson".
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  completedAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+/// A training quiz attempt (security induction or domain knowledge check), keyed "track:quiz".
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId    String
+  score     Float
+  passed    Boolean
+  answers   Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, quizId])
 }

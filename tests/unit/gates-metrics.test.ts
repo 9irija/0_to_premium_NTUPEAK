@@ -89,8 +89,17 @@ describe("customer-ready definition", () => {
 });
 
 describe("advancement gates", () => {
-  it("A → B needs a passed viva", () => {
-    const s: FresherSnapshot = { ...linhLike, stage: "A", judgements: [j("A", 70)] };
+  it("A → B needs a passed viva (with security induction and domain track done)", () => {
+    const training = {
+      securityPassed: true,
+      securityScore: 90,
+      domain: "retail",
+      domainName: "Retail & e-commerce",
+      domainLessonsDone: 4,
+      domainLessonsTotal: 4,
+      domainQuizPassed: true,
+    };
+    const s: FresherSnapshot = { ...linhLike, stage: "A", judgements: [j("A", 70)], training };
     expect(readiness(s).allMet).toBe(false);
     expect(readiness({ ...s, judgements: [j("A", 70), j("A", 80)] }).allMet).toBe(true);
   });

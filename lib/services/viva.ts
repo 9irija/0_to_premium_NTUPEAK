@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { assertSecurityPassed } from "./training";
 import { prisma } from "@/lib/db";
 import { businessRules } from "@/lib/domain/config";
 import {
@@ -28,6 +29,7 @@ async function pickChunk(topic: string, used: string[], attempt: number): Promis
 }
 
 export async function startViva(userId: string) {
+  await assertSecurityPassed(userId);
   const active = await prisma.vivaSession.findFirst({ where: { userId, status: "ACTIVE" } });
   if (active) return active.id;
   const attempts = await prisma.vivaSession.count({ where: { userId } });

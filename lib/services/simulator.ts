@@ -1,4 +1,5 @@
 import type { Channel, Prisma, Sender, SimMessage } from "@prisma/client";
+import { assertSecurityPassed } from "./training";
 import { prisma } from "@/lib/db";
 import { assistantReply, behaviourResponsesFor, clientReply, pmReply, reviewerReply } from "@/lib/ai/agents";
 import type { ChatMessage } from "@/lib/ai/llm";
@@ -102,6 +103,7 @@ async function fireDueEvents(sessionId: string, scenario: Scenario, state: Engin
 }
 
 export async function startSession(userId: string, scenarioId: string) {
+  await assertSecurityPassed(userId);
   const row = await getScenarioRow(scenarioId);
   if (!row || !row.isActive) throw new SimulatorError("Scenario not available.");
   const s = await prisma.simSession.create({ data: { userId, scenarioId } });

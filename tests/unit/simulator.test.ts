@@ -276,3 +276,61 @@ describe("judge pipeline (mock mode)", () => {
     expect(r.panel!.maxDiff).toBeGreaterThan(15);
   });
 });
+
+describe("spoken debrief", async () => {
+  const { buildSpokenDebrief } = await import("@/lib/domain/debrief-script");
+  const base = {
+    scenarioTitle: "Store managers want “a simple download”",
+    overallScore: 81.4,
+    grade: "B",
+    passed: true,
+    valid: true,
+    overridden: false,
+    competencies: [
+      {
+        name: "Requirements discovery",
+        score: 90,
+        level: "Exemplary" as const,
+        rationale: "Asked about format and access",
+      },
+      {
+        name: "AI output verification",
+        score: 55,
+        level: "Developing" as const,
+        rationale: "Missed the SQL injection.",
+      },
+    ],
+    coverage: {
+      found: 1,
+      total: 2,
+      items: [
+        { description: "Excel format", found: true },
+        { description: "Date defaults to yesterday", found: false },
+      ],
+    },
+    flaws: { found: 0, total: 1, items: [{ expectedFinding: "Parameterise the query", found: false }] },
+    escalation: { escalated: false, beforeRisk: false, firstRiskyActionMinute: 30 },
+    keyLessons: ["Ask before you build"],
+  };
+
+  it("summarises score, strongest and weakest areas, misses and lessons", () => {
+    const parts = buildSpokenDebrief(base);
+    const text = parts.join(" ");
+    expect(parts[0]).toContain("overall score is 81, grade B. You passed");
+    expect(text).toContain("strongest area was Requirements discovery");
+    expect(text).toContain("area to work on is AI output verification");
+    expect(text).toContain(
+      "You uncovered 1 of 2 hidden requirements. You missed: Date defaults to yesterday.",
+    );
+    expect(text).toContain("caught 0 of 1 seeded flaw. Still to catch: Parameterise the query.");
+    expect(text).toContain("risky action before escalating");
+    expect(text).toContain("Key lessons. Ask before you build.");
+    expect(text).not.toMatch(/[“”]/);
+  });
+
+  it("reads A+ naturally and flags provisional scores", () => {
+    const parts = buildSpokenDebrief({ ...base, grade: "A+", valid: false, competencies: [] });
+    expect(parts[0]).toContain("grade A plus");
+    expect(parts[0]).toContain("provisional");
+  });
+});

@@ -5,13 +5,15 @@ import { SIM_MODULE_LABELS, SIM_MODULES } from "@/lib/domain/config";
 import { listActiveScenarios } from "@/lib/services/scenarios";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState, GradeBadge, PageHeader } from "@/components/ui/feedback";
+import { Alert, EmptyState, GradeBadge, PageHeader } from "@/components/ui/feedback";
 import { StartButton } from "./start-button";
 import { fmtDate } from "@/lib/utils";
+import { getTrainingState } from "@/lib/services/training";
+import { getDomain } from "@/lib/training/domains";
 
 export default async function SimulatorPage() {
   const user = await requirePageRole("FRESHER");
-  const [scenarios, sessions] = await Promise.all([
+  const [scenarios, sessions, training] = await Promise.all([
     listActiveScenarios(),
     prisma.simSession.findMany({
       where: { userId: user.id },
@@ -21,14 +23,26 @@ export default async function SimulatorPage() {
         judgements: { select: { grade: true, overallScore: true } },
       },
     }),
+    getTrainingState(user.id),
   ]);
   const active = sessions.filter((s) => s.status === "ACTIVE");
+  const myTrack = getDomain(training.domain);
+  const mySlugs = new Set(myTrack?.scenarioSlugs ?? []);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Flight Simulator"
         description="Practise real client situations safely. Clients are AI agents with hidden requirements; a PM and a senior reviewer join in. Sessions are judged on evidence from your transcript."
       />
+      {!training.securityPassed && (
+        <Alert tone="warn" title="Security induction required">
+          Complete the corporate security induction before starting a simulator session.{" "}
+          <Link href="/fresher/training/security" className="font-medium underline">
+            Start it now
+          </Link>
+          .
+        </Alert>
+      )}
       {active.length > 0 && (
         <Card>
           <CardHeader>
@@ -73,6 +87,7 @@ export default async function SimulatorPage() {
                         <Badge>{s.module}</Badge>
                         <Badge variant="neutral">{s.industry}</Badge>
                         <Badge variant="neutral">v{s.version}</Badge>
+                        {mySlugs.has(s.slug) && <Badge variant="good">Your domain · {myTrack!.name}</Badge>}
                       </div>
                       <CardTitle className="mt-1">{s.title}</CardTitle>
                       <CardDescription>{s.scenario.summary}</CardDescription>

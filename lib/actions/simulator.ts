@@ -5,9 +5,11 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/rbac";
 import * as sim from "@/lib/services/simulator";
 import { run } from "./result";
+import { isSecurityPassed } from "@/lib/services/training";
 
 export async function startSimAction(scenarioId: string) {
   const user = await requireRole("FRESHER");
+  if (!(await isSecurityPassed(user.id))) redirect("/fresher/training/security");
   const id = await sim.startSession(user.id, scenarioId);
   redirect(`/fresher/simulator/${id}`);
 }

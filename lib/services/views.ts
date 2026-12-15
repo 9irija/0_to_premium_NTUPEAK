@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { getTrainingState } from "./training";
 import { FEEDBACK_MODULES, STAGES, type StageId } from "@/lib/domain/config";
 import type { CompetencyResult } from "@/lib/domain/grading";
 import { scoreToLevel } from "@/lib/domain/grading";
@@ -45,7 +46,32 @@ export async function fresherTodos(userId: string, stage: StageId) {
     return idx > stageOf[m]!;
   });
   const rated = new Set(feedback.map((f) => f.module));
-  const todos: { href: string; label: string; kind: "evidence" | "changes" | "explain" | "feedback" }[] = [
+  const t = await getTrainingState(userId);
+  const trainingTodos: { href: string; label: string; kind: "training" }[] = [];
+  if (!t.securityPassed)
+    trainingTodos.push({
+      href: "/fresher/training/security",
+      label: "Start here: complete the corporate security induction",
+      kind: "training",
+    });
+  else if (stage === "A" && !t.domain)
+    trainingTodos.push({
+      href: "/fresher/training",
+      label: "Choose your domain training track",
+      kind: "training",
+    });
+  else if (stage === "A" && t.domain && !t.domainQuizPassed)
+    trainingTodos.push({
+      href: `/fresher/training/${t.domain}`,
+      label: "Finish your domain track and its knowledge check",
+      kind: "training",
+    });
+  const todos: {
+    href: string;
+    label: string;
+    kind: "training" | "evidence" | "changes" | "explain" | "feedback";
+  }[] = [
+    ...trainingTodos,
     ...changes.map((p) => ({
       href: `/fresher/evidence/${p.id}`,
       label: `Mentor requested changes: ${p.title}`,

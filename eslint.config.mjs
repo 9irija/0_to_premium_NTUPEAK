@@ -10,6 +10,7 @@ const config = [
     ignores: [
       "node_modules/**",
       ".next/**",
+      ".next-*/**",
       ".pglite/**",
       "playwright-report/**",
       "test-results/**",

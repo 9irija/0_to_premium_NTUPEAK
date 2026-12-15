@@ -6,6 +6,8 @@ import { loadJudgement } from "@/lib/services/judgement-data";
 import { DeterministicDebrief, JudgementSummary, TranscriptView } from "@/components/domain/judgement-view";
 import { PageHeader, EmptyState } from "@/components/ui/feedback";
 import { buttonVariants } from "@/components/ui/button";
+import { ListenDebrief } from "@/components/domain/listen-debrief";
+import { buildSpokenDebrief } from "@/lib/domain/debrief-script";
 
 export default async function DebriefPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
@@ -34,6 +36,25 @@ export default async function DebriefPage({ params }: { params: Promise<{ sessio
   const loaded = await loadJudgement(judgementId);
   if (!loaded) notFound();
   const pack = session.evidencePacks[0];
+  const det = loaded.data.deterministic;
+  const spoken =
+    process.env.NEXT_PUBLIC_FEATURE_VOICE === "true"
+      ? buildSpokenDebrief({
+          scenarioTitle: session.scenario.title,
+          overallScore: loaded.data.overallScore,
+          grade: loaded.data.grade,
+          passed: loaded.data.passed,
+          valid: loaded.data.valid,
+          overridden: loaded.data.overridden,
+          competencies: loaded.data.competencies,
+          coverage: det.synthetic ? undefined : det.coverage,
+          flaws: det.synthetic ? undefined : det.flaws,
+          escalation: det.synthetic ? undefined : det.escalation,
+          missedQuestions: det.synthetic ? undefined : det.missedQuestions,
+          keyLessons: loaded.scenario?.debrief.keyLessons,
+          realTeamReveal: loaded.scenario?.debrief.realTeamReveal,
+        })
+      : [];
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -47,6 +68,7 @@ export default async function DebriefPage({ params }: { params: Promise<{ sessio
           ) : undefined
         }
       />
+      {spoken.length > 0 && <ListenDebrief parts={spoken} />}
       <JudgementSummary j={loaded.data} />
       <DeterministicDebrief det={loaded.data.deterministic} scenario={loaded.scenario} />
       <TranscriptView messages={loaded.raw.session?.messages ?? []} />
