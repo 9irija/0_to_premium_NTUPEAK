@@ -61,7 +61,7 @@ export async function StageCTable({
                     <p className="font-medium">{t.title}</p>
                     <p className="text-xs text-ink-muted">
                       {t.client}
-                      {t.id === user.tfadTaskId ? " · TFAD deliverable" : ""}
+                      {t.id === user.tfadTaskId ? " · first accepted client work" : ""}
                     </p>
                     {t.clientFeedbackComment && (
                       <p className="mt-1 text-xs italic text-ink-muted">

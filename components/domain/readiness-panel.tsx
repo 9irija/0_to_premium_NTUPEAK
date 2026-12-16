@@ -7,7 +7,7 @@ import { Alert, Stat } from "@/components/ui/feedback";
 import { ChecklistView, StageTrack } from "./readiness";
 import { fmtDate } from "@/lib/utils";
 
-/** Readiness gate, customer-ready definition and TFAD for one fresher (shared by fresher and mentor views). */
+/** Readiness gate, customer-ready definition and working days to first accepted client work for one fresher (shared by fresher and mentor views). */
 export async function ReadinessPanel({
   userId,
   approvalSlot,
@@ -29,6 +29,42 @@ export async function ReadinessPanel({
   return (
     <div className="flex flex-col gap-6">
       <StageTrack stage={u.stage as StageId} />
+      <Card data-testid="stage-explainer">
+        <CardHeader>
+          <CardTitle>What each stage checks</CardTitle>
+          <CardDescription>
+            Both Stage A and Stage B are marked out of 240 (6 sections × 40 marks), and grade B or better
+            passes. They test different things.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 text-sm md:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Stage A · Viva (what you know)</p>
+            <p className="text-ink-muted">
+              A spoken or typed oral exam on the course material. An AI examiner asks one question per topic
+              (company policy, core concepts, AI literacy, soft skills, security awareness, professional
+              ownership) and asks a follow-up if an answer is weak. It checks that you <em>understand</em> the
+              rules and ideas.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Stage B · AI Simulator (what you do)</p>
+            <p className="text-ink-muted">
+              A practice client project with an AI client, an AI coding assistant and a senior. Nobody asks
+              you questions: you have to find hidden requirements, push back on scope changes, catch bugs in
+              AI-written code, avoid risky actions and escalate. It checks that you can <em>apply</em> what
+              you learned, under time pressure, safely.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Stage C · Real client work</p>
+            <p className="text-ink-muted">
+              Real tasks on a live project: first shadowing, then co-leading, then leading, with mentor
+              reviews. This is where the working-day count below stops.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Current stage"
@@ -36,12 +72,12 @@ export async function ReadinessPanel({
           sub={`Since ${fmtDate(u.stageEnteredAt)}`}
         />
         <Stat
-          label="TFAD"
+          label="Working days to first accepted client work"
           value={u.tfadDays !== null ? `${u.tfadDays} working days` : "Not reached yet"}
           sub={
             tfadTask
-              ? `First accepted deliverable: ${tfadTask.title} (${fmtDate(tfadTask.deliveredDate)})`
-              : `Start date ${fmtDate(u.startDate)}`
+              ? `From your start date (${fmtDate(u.startDate)}) to ${fmtDate(tfadTask.deliveredDate)}, when "${tfadTask.title}" was accepted by the client.`
+              : `Counting from your start date (${fmtDate(u.startDate)}). It stops when the client accepts your first real piece of work.`
           }
         />
         <Stat
@@ -99,16 +135,38 @@ export async function ReadinessPanel({
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>How TFAD is measured</CardTitle>
+          <CardTitle>How the working-day count works</CardTitle>
           <CardDescription>
-            Working days (Mon–Fri, excluding public holidays) from the start date to the first real customer
-            deliverable (co-lead or lead) that was accepted with no major issue reaching the client and no
-            more than {businessRules.tfad.maxReviewRounds} review rounds. The goal is a shorter TFAD without
-            lower quality, not a shorter programme.
+            This number answers one question: how long after joining did you deliver real work that a client
+            accepted?
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm font-medium">Stage approvals</p>
+        <CardContent className="flex flex-col gap-4">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+            <li>
+              <strong>Starts</strong> on your first day at the company (day 0).
+            </li>
+            <li>
+              <strong>Counts</strong> working days only: Monday to Friday. Weekends and public holidays are
+              skipped.
+            </li>
+            <li>
+              <strong>Stops</strong> on the delivery date of your first real client task (as co-lead or lead,
+              not shadowing) that the client accepted. It only counts if it needed no more than{" "}
+              {businessRules.tfad.maxReviewRounds} review rounds and no major problem reached the client.
+            </li>
+            {tfadTask && u.tfadDays !== null && (
+              <li>
+                <strong>Your result:</strong> {fmtDate(u.startDate)} → {fmtDate(tfadTask.deliveredDate)} ={" "}
+                {u.tfadDays} working days.
+              </li>
+            )}
+          </ul>
+          <p className="text-sm text-ink-muted">
+            Lower is better, but only with the same quality. The goal is to reach accepted client work sooner,
+            not to shorten training.
+          </p>
+          <p className="mt-2 border-t border-line pt-3 text-sm font-medium">Stage approvals</p>
           {u.approvals.length === 0 ? (
             <p className="text-sm text-ink-muted">None yet.</p>
           ) : (

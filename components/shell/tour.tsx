@@ -43,8 +43,8 @@ export const TOUR_STEPS: { role: Role; path: string; title: string; body: string
   {
     role: "FRESHER",
     path: "/fresher/readiness",
-    title: "6 · Readiness gate and TFAD",
-    body: "Live checklist for the next stage, plus the customer-ready definition. Linh's TFAD is 60 working days: her C2 co-lead deliverable (failed-delivery photo, with the offline upload bug she found) was accepted with ≤ 2 review rounds.",
+    title: "6 · Readiness gate and days to accepted work",
+    body: "Live checklist for the next stage, plus the customer-ready definition. Linh took 60 working days to deliver client-accepted work: her C2 co-lead deliverable (failed-delivery photo, with the offline upload bug she found) was accepted with ≤ 2 review rounds.",
   },
   {
     role: "MENTOR",
@@ -56,13 +56,13 @@ export const TOUR_STEPS: { role: Role; path: string; title: string; body: string
     role: "MENTOR",
     path: "/mentor/demo-linh",
     title: "8 · Approve Customer-Ready",
-    body: "All six customer-ready criteria are green, but advancement still needs mentor approval with a comment, which is recorded in the audit log. Minh can also log Stage C tasks here; TFAD is recomputed automatically.",
+    body: "All six customer-ready criteria are green, but advancement still needs mentor approval with a comment, which is recorded in the audit log. Minh can also log Stage C tasks here; the working-day count is recomputed automatically.",
   },
   {
     role: "ADMIN",
     path: "/admin",
-    title: "9 · TFAD and simulator validation",
-    body: "The PM sees TFAD per batch against the editable time-based baseline, customer-side quality, the stage funnel, and a Spearman correlation between simulator scores and real-client outcomes, which tests whether the simulator actually predicts customer readiness.",
+    title: "9 · Days to accepted work and simulator validation",
+    body: "The PM sees working days to first accepted client work per batch against the editable time-based baseline, customer-side quality, the stage funnel, and a Spearman correlation between simulator scores and real-client outcomes, which tests whether the simulator actually predicts customer readiness.",
   },
 ];
 

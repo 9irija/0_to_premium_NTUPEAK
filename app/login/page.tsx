@@ -15,13 +15,16 @@ export default async function LoginPage() {
         </p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">0 to Premium</h1>
         <p className="mt-3 text-lg text-ink-muted">
-          An AI simulator that replaces <em>time served</em> with <em>evidence</em>, so freshers reach
-          their first accepted customer deliverable sooner, without lowering quality.
+          An AI simulator that replaces <em>time served</em> with <em>evidence</em>, so freshers reach their
+          first accepted customer deliverable sooner, without lowering quality.
         </p>
         <ul className="mt-6 space-y-2 text-sm text-ink-muted">
           <li>• Practise real client situations safely: easy, scope-changing and unresponsive clients.</li>
           <li>• Evidence-backed scores, evidence packs and an explain-it check for AI-assisted work.</li>
-          <li>• Readiness gates, a Stage C tracker and TFAD (Time to First Accepted Deliverable).</li>
+          <li>
+            • Readiness gates, a Stage C tracker and a count of working days until your first client-accepted
+            work.
+          </li>
         </ul>
       </section>
       <LoginForm demo={demo} />

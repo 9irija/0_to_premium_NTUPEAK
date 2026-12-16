@@ -176,7 +176,7 @@ export default async function MentorDashboard() {
                   <Th>Stage</Th>
                   <Th>Since</Th>
                   <Th>Last grade</Th>
-                  <Th>TFAD</Th>
+                  <Th>Days to accepted work</Th>
                   <Th>Next gate</Th>
                 </tr>
               </thead>

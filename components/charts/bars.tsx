@@ -27,10 +27,10 @@ export function TfadBatchBars({
   const data = rows.map((r) => ({ ...r, value: r.avgTfad ?? 0 }));
   return (
     <ChartFrame
-      title="TFAD per batch (working days)"
+      title="Working days to first accepted client work, per batch"
       table={
         <MiniTable
-          head={["Batch", "Type", "Avg TFAD (days)", "Freshers with TFAD"]}
+          head={["Batch", "Type", "Avg working days", "Freshers with accepted work"]}
           rows={rows.map((r) => [
             r.batch,
             r.isHistorical ? "Time-based baseline" : "0 to Premium",
@@ -53,8 +53,7 @@ export function TfadBatchBars({
                 <TooltipBox>
                   <p className="font-semibold">{p.batch}</p>
                   <p>
-                    {p.isHistorical ? "Baseline (time-based)" : `Average TFAD, n=${p.n}`}: {p.avgTfad ?? "–"}{" "}
-                    days
+                    {p.isHistorical ? "Baseline (time-based)" : `Average, n=${p.n}`}: {p.avgTfad ?? "–"} days
                   </p>
                 </TooltipBox>
               ) : null;

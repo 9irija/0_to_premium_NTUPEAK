@@ -48,18 +48,18 @@ export default async function AdminDashboard({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Programme analytics"
-        description="TFAD against the time-based baseline, customer-side quality, and whether the simulator predicts real-client readiness."
+        description="Working days to first accepted client work, compared with the old time-based programme, customer-side quality, and whether the simulator predicts real-client readiness."
       />
       <Filters batches={programme.map((b) => ({ id: b.id, name: b.name }))} metrics={OUTCOME_METRICS} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          label="Average TFAD"
+          label="Avg working days to first accepted client work"
           value={avgTfad !== null ? `${fmtNum(avgTfad)} days` : "–"}
-          sub={`${tfads.length} fresher(s) reached TFAD`}
+          sub={`${tfads.length} fresher(s) delivered accepted client work`}
         />
         <Stat
-          label="Baseline TFAD (time-based)"
+          label="Baseline: old time-based programme"
           value={baseline !== null ? `${baseline} days` : "–"}
           sub="Mean of historical batches (editable below)"
         />
@@ -109,7 +109,7 @@ export default async function AdminDashboard({
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>TFAD per batch vs baseline</CardTitle>
+            <CardTitle>Working days to first accepted client work, per batch vs baseline</CardTitle>
             <CardDescription>Working days from start to the first accepted deliverable.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -118,14 +118,15 @@ export default async function AdminDashboard({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>TFAD per fresher</CardTitle>
+            <CardTitle>Working days to first accepted client work, per fresher</CardTitle>
             <CardDescription>
-              Freshers who reached TFAD{sp.batch ? " in this batch" : ""}; dashed line = baseline.
+              Freshers whose client work has been accepted{sp.batch ? " in this batch" : ""}; dashed line =
+              baseline.
             </CardDescription>
           </CardHeader>
           <CardContent>
             {tfads.length === 0 ? (
-              <EmptyState title="No fresher has reached TFAD yet" />
+              <EmptyState title="No fresher has delivered accepted client work yet" />
             ) : (
               <SimpleBars
                 data={freshers
@@ -135,7 +136,7 @@ export default async function AdminDashboard({
                 nameKey="name"
                 dataKey="tfad"
                 unit="days"
-                title="TFAD per fresher"
+                title="Working days to first accepted client work, per fresher"
                 baseline={baseline}
               />
             )}
@@ -226,7 +227,9 @@ export default async function AdminDashboard({
 
       <Card>
         <CardHeader>
-          <CardTitle>Baseline TFAD for past (time-based) batches</CardTitle>
+          <CardTitle>
+            Baseline: working days to first accepted client work in past (time-based) batches
+          </CardTitle>
           <CardDescription>Editable. Changes are recorded in the audit log.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">

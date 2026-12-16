@@ -138,7 +138,7 @@ export function TaskForm({ fresherId, tasks }: { fresherId: string; tasks: TaskJ
             r.ok
               ? {
                   tone: "good",
-                  text: `Saved. TFAD: ${r.data.tfadDays ?? "not reached yet"}${r.data.tfadDays !== null ? " working days" : ""}.`,
+                  text: `Saved. Working days to first accepted client work: ${r.data.tfadDays ?? "not reached yet"}${r.data.tfadDays !== null ? " working days" : ""}.`,
                 }
               : { tone: "bad", text: r.error },
           );

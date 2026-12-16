@@ -61,9 +61,9 @@ export default async function FresherDashboard() {
           sub={`Since ${fmtDate(me.stageEnteredAt)}`}
         />
         <Stat
-          label="TFAD"
+          label="Working days to first accepted client work"
           value={me.tfadDays !== null ? `${me.tfadDays} days` : "Not yet"}
-          sub="Time to First Accepted Deliverable (working days)"
+          sub="Mon–Fri from your start date until a client accepts your first real task"
         />
         <Stat
           label="Simulator sessions"

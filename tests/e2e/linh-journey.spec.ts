@@ -63,10 +63,12 @@ test("Linh completes B1 in mock mode; hidden requirements appear only for the ri
   await expect(page.getByText(/The AI assistant flagged \d+ section/)).toBeVisible();
 });
 
-test("Linh's seeded journey shows her TFAD and customer-ready status", async ({ page }) => {
+test("Linh's seeded journey shows her working days to accepted client work and customer-ready status", async ({
+  page,
+}) => {
   await loginAs(page, "fresher");
   await page.goto("/fresher/readiness");
-  await expect(page.getByText("60 working days")).toBeVisible();
+  await expect(page.getByText("60 working days", { exact: true })).toBeVisible();
   await expect(page.getByText("Awaiting mentor approval")).toBeVisible();
   await page.goto("/fresher/simulator/latest/B3");
   await expect(page).toHaveURL(/\/debrief$/);
@@ -92,7 +94,9 @@ test("the Stage A viva asks a question and adapts", async ({ page }) => {
   await expect(page.getByText("adaptive follow-up")).toBeVisible();
 });
 
-test("PM dashboard shows TFAD vs baseline and simulator validation from seed data", async ({ page }) => {
+test("PM dashboard shows working days vs baseline and simulator validation from seed data", async ({
+  page,
+}) => {
   await loginAs(page, "admin");
   await expect(page.getByText("Spearman ρ")).toBeVisible();
   await expect(page.getByText("n = 16")).toBeVisible();
