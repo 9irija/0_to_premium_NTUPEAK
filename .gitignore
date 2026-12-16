@@ -25,3 +25,6 @@ MY_LINKS.md
 .vercel
 .env*
 !.env.example
+
+# Reference decks (contain real names/emails), kept local
+docs/*.pdf

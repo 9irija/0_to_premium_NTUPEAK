@@ -75,6 +75,8 @@ export function Workspace(p: Props) {
   const [tab, setTab] = useState<Tab>("CLIENT");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** The message being sent, shown at once while the reply is generated. */
+  const [sending, setSending] = useState<{ tab: Tab; text: string; count: number } | null>(null);
   const [notes, setNotes] = useState(p.notes);
   const [restate, setRestate] = useState(p.restatement ?? "");
   const [escalateMode, setEscalateMode] = useState(false);
@@ -95,7 +97,7 @@ export function Workspace(p: Props) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [p.messages.length, tab]);
+  }, [p.messages.length, tab, sending]);
 
   // Text-to-speech for new client replies (optional voice mode).
   useEffect(() => {
@@ -107,14 +109,32 @@ export function Workspace(p: Props) {
     }
   }, [byTab.CLIENT, speak, p.voice]);
 
-  function act(fn: () => Promise<{ ok: boolean; error?: string } | void>, after?: () => void) {
+  function act(
+    fn: () => Promise<{ ok: boolean; error?: string } | void>,
+    after?: () => void,
+    onFail?: () => void,
+  ) {
     setError(null);
     startTransition(async () => {
-      const r = await fn();
-      if (r && !r.ok) setError(r.error ?? "Something went wrong.");
-      else {
-        after?.();
-        router.refresh();
+      try {
+        const r = await fn();
+        if (r && !r.ok) {
+          setSending(null);
+          onFail?.();
+          setError(r.error ?? "Something went wrong.");
+        } else {
+          after?.();
+          router.refresh();
+        }
+      } catch (err) {
+        setSending(null);
+        onFail?.();
+        // A new version was deployed while this tab was open: its server actions no longer exist.
+        // Nothing was saved, so reload to pick up the new version (the session itself is kept).
+        if (/Server Action|Failed to fetch|NetworkError|load failed/i.test(String(err))) {
+          setError("The app was just updated or the connection dropped. Reloading…");
+          window.setTimeout(() => window.location.reload(), 1200);
+        } else setError("Something went wrong. Please try again.");
       }
     });
   }
@@ -122,23 +142,22 @@ export function Workspace(p: Props) {
   function send() {
     const text = draft.trim();
     if (!text) return;
-    if (tab === "CLIENT")
-      act(
-        () => sendClientAction(p.sessionId, text),
-        () => setDraft(""),
-      );
+    // Clear the box at once and show the message as "sending"; put the text back if it fails.
+    setSending({ tab, text, count: p.messages.length });
+    setDraft("");
+    const restore = () => setDraft((d) => d || text);
+    if (tab === "CLIENT") act(() => sendClientAction(p.sessionId, text), undefined, restore);
     else
       act(
         () => sendSideAction(p.sessionId, tab, text, tab === "SENIOR" && escalateMode),
-        () => {
-          setDraft("");
-          setEscalateMode(false);
-        },
+        () => setEscalateMode(false),
+        restore,
       );
   }
 
   const art = p.scenario.artifacts.find((a) => a.id === artifactId);
   const overTime = p.clock >= p.scenario.durationMinutes;
+  const nearlyOver = !overTime && p.clock >= p.scenario.durationMinutes * 0.75;
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     {
       id: "CLIENT",
@@ -174,6 +193,7 @@ export function Workspace(p: Props) {
               overTime ? "border-warn/40 bg-warn-bg text-warn" : "border-line bg-white",
             )}
             aria-live="polite"
+            title="Simulated workday clock, not real time. Each message moves it forward (your typing time plus the client's reply delay)."
             data-testid="sim-clock"
           >
             <Clock className="size-4" aria-hidden /> {fmtClock(p.clock)} /{" "}
@@ -193,7 +213,18 @@ export function Workspace(p: Props) {
         </div>
       </div>
       {overTime && (
-        <Alert tone="warn">The simulated time budget is used up. Wrap up and end the session.</Alert>
+        <Alert tone="warn">
+          The simulated time budget is used up. This is practice time pressure, not an error: you can still
+          send messages, but a real client would expect an update by now. Wrap up and end the session for your
+          debrief.
+        </Alert>
+      )}
+      {nearlyOver && (
+        <Alert tone="info">
+          About {p.scenario.durationMinutes - p.clock} simulated minutes left. The clock is a simulated
+          workday: each message moves it forward. Start wrapping up: restate your understanding and end the
+          session.
+        </Alert>
       )}
       {error && <Alert tone="bad">{error}</Alert>}
 
@@ -241,9 +272,23 @@ export function Workspace(p: Props) {
             {byTab[tab].map((m) => (
               <MessageBubble key={m.id} m={m} />
             ))}
+            {sending?.tab === tab && sending.count === p.messages.length && (
+              <div className="flex flex-col items-end opacity-70" data-testid="sending-bubble">
+                <div className="max-w-[85%] rounded-xl bg-brand-500 px-3 py-2 text-sm text-white">
+                  <p className="whitespace-pre-wrap">{sending.text}</p>
+                </div>
+                <span className="mt-0.5 text-[11px] text-ink-muted">Sending…</span>
+              </div>
+            )}
             {pending && (
-              <p className="text-xs text-ink-muted" aria-live="polite">
-                Waiting for a reply…
+              <p className="animate-pulse text-xs text-ink-muted" aria-live="polite" data-testid="typing">
+                {tab === "CLIENT" && p.scenario.persona.responsive
+                  ? `${p.scenario.persona.name} is typing…`
+                  : tab === "AI"
+                    ? "AI assistant is thinking…"
+                    : tab === "SENIOR"
+                      ? "Senior Duc is replying…"
+                      : "Waiting for a reply…"}
               </p>
             )}
             <div ref={endRef} />

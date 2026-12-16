@@ -29,6 +29,43 @@ export default async function MentorDashboard() {
         <Stat label="At-risk alerts" value={atRisk.length} sub="Two consecutive C grades or stalled" />
         <Stat label="Ready for approval" value={ready.length} sub="All rules met" />
       </div>
+      <Card data-testid="mentor-examples">
+        <CardHeader>
+          <CardTitle>Example freshers: what good and weak look like</CardTitle>
+          <CardDescription>
+            Same B1 brief, two very different sessions. Open the transcript and the judges&apos; quoted
+            evidence for each, to calibrate your own reviews.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-good/30 bg-good-bg p-3 text-sm">
+            <p className="font-semibold text-good">Strong example · Linh</p>
+            <p className="mt-1 text-ink-muted">
+              Clarifies before building, finds the hidden access requirement, reviews the AI code and
+              escalates before anything risky.
+            </p>
+            <Link className="mt-2 inline-block text-brand-600 underline" href="/mentor/demo-linh">
+              Open Linh&apos;s profile
+            </Link>
+          </div>
+          <div className="rounded-lg border border-bad/30 bg-bad-bg p-3 text-sm">
+            <p className="font-semibold text-bad">Negative example · Tuan</p>
+            <p className="mt-1 text-ink-muted">
+              Guesses instead of asking, puts customer data into a public AI, trusts the AI code because
+              &ldquo;it compiled&rdquo;, deploys without a reviewer and blames &ldquo;the AI&rdquo;. The
+              opposite of what customers expect: same quality, security, accountability, transparency.
+            </p>
+            <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <Link className="text-brand-600 underline" href="/mentor/demo-tuan" data-testid="example-tuan">
+                Open Tuan&apos;s failed B1 session
+              </Link>
+              <Link className="text-brand-600 underline" href="/mentor/demo-tuan?view=profile">
+                Tuan&apos;s profile
+              </Link>
+            </span>
+          </div>
+        </CardContent>
+      </Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>

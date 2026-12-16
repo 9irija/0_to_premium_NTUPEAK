@@ -14,10 +14,18 @@ export function DemoBanner({ role }: { role: Role | null }) {
         <span className="text-white/80">Synthetic data only, no real customer data.</span>
         <span className="ml-auto flex items-center gap-1">
           <span className="text-white/70">Switch role:</span>
-          {(["FRESHER", "MENTOR", "ADMIN"] as Role[]).map((r) => (
+          {(
+            [
+              ["FRESHER", "Linh"],
+              ["STRUGGLING", "Tuan"],
+              ["MENTOR", "Minh"],
+              ["ADMIN", "Admin"],
+            ] as const
+          ).map(([r, label]) => (
             <button
               key={r}
-              disabled={pending || r === role}
+              disabled={pending || ((r === "MENTOR" || r === "ADMIN") && r === role)}
+              title={r === "STRUGGLING" ? "Negative example: a struggling fresher" : undefined}
               onClick={() =>
                 start(async () => {
                   const res = await demoLoginAction(r);
@@ -26,7 +34,7 @@ export function DemoBanner({ role }: { role: Role | null }) {
               }
               className="rounded px-2 py-0.5 hover:bg-white/15 disabled:bg-white/20 disabled:font-semibold"
             >
-              {r === "FRESHER" ? "Linh" : r === "MENTOR" ? "Minh" : "Admin"}
+              {label}
             </button>
           ))}
           <button

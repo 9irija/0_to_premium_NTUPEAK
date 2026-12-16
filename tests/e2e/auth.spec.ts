@@ -27,3 +27,31 @@ test("wrong password is rejected", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
 });
+
+test("one-click demo buttons sign in, including the struggling fresher", async ({ page }) => {
+  const cases = [
+    ["demo-fresher", /\/fresher/, "Hi Linh"],
+    ["demo-mentor", /\/mentor/, /Mentor dashboard/],
+    ["demo-admin", /\/admin/, "Programme analytics"],
+    ["demo-struggling", /\/fresher/, /Hi Tran Minh Tuan|Hi Tuan/],
+  ] as const;
+  for (const [id, url, heading] of cases) {
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await page.getByTestId(id).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
+  }
+});
+
+test("mentor sees the negative example: Tuan's failed B1 session with its transcript", async ({ page }) => {
+  await loginAs(page, "mentor");
+  await expect(page.getByTestId("mentor-examples")).toBeVisible();
+  await page.getByTestId("example-tuan").click();
+  await expect(page).toHaveURL(/\/mentor\/judgements\//);
+  await page.getByText(/Full transcript/).click();
+  await expect(
+    page.locator("details").getByText("I'll start building it right away.", { exact: false }).first(),
+  ).toBeVisible();
+  await expect(page.getByText(/not passed|D\b/).first()).toBeVisible();
+});

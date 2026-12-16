@@ -29,13 +29,15 @@ export async function loginAction(_prev: { error?: string } | undefined, formDat
   }
 }
 
-type DemoRole = "FRESHER" | "MENTOR" | "ADMIN";
+type DemoRole = "FRESHER" | "MENTOR" | "ADMIN" | "STRUGGLING";
 
 /** Synthetic demo logins, matching prisma/seed. A deploy works without any DEMO_* variables. */
 const DEMO_DEFAULTS: Record<DemoRole, [string, string]> = {
   FRESHER: ["linh@zerotopremium.dev", "linh-demo-123"],
   MENTOR: ["minh@zerotopremium.dev", "minh-demo-123"],
   ADMIN: ["admin@zerotopremium.dev", "admin-demo-123"],
+  /** Negative example: Tuan, a struggling fresher (two C grades, a flagged explain-it check). */
+  STRUGGLING: ["tran.minh.tuan@zerotopremium.dev", "fresher-demo-123"],
 };
 
 /** Read an env value, dropping whitespace and quotes pasted into a hosting dashboard by mistake. */

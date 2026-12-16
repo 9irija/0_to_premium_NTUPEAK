@@ -163,9 +163,11 @@ async function runJudge(
       cache: true,
       temperature: 0,
     });
+  const started = Date.now();
   let res = await ask();
   let check = validateJudgeOutput(res.value, scenario, corpus);
-  if (!check.valid && !llm.isMock && !res.fallback) {
+  // Retry only when there is time left inside the host's request limit.
+  if (!check.valid && !llm.isMock && !res.fallback && Date.now() - started < 15_000) {
     // One retry telling the model exactly what was wrong.
     res = await ask(
       `\n\nYOUR PREVIOUS ANSWER WAS REJECTED:\n- ${check.errors.join("\n- ")}\nCopy evidence quotes exactly from the transcript.`,

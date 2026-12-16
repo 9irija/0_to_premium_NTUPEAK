@@ -18,12 +18,13 @@ import { STAGES, type StageId } from "@/lib/domain/config";
 import { finalise, scoreToLevel, type CompetencyResult } from "@/lib/domain/grading";
 import { computeTfad } from "@/lib/domain/tfad";
 import { loadScenarioFiles } from "@/lib/scenarios/load";
-import type { Scenario } from "@/lib/scenarios/schema";
 import * as sim from "@/lib/services/simulator";
 import { DOMAIN_KEYS, getDomain, lessonId, quizId, type DomainKey } from "@/lib/training/domains";
 import { SECURITY_LESSONS, SECURITY_QUIZ } from "@/lib/training/security";
 import { COURSE } from "./course";
-import { linhScripts } from "./linh";
+import { linhScripts, type LinhScript } from "./linh";
+import { tuanNegativeScript } from "./tuan";
+import { generateScript } from "./generate";
 import { TIPS } from "./tips";
 
 const day = (s: string) => new Date(`${s}T09:00:00.000Z`);
@@ -42,14 +43,6 @@ function mulberry32(seed: number) {
 const rand = mulberry32(20261215);
 const between = (min: number, max: number) => min + rand() * (max - min);
 const int = (min: number, max: number) => Math.round(between(min, max));
-
-const EVIDENCE_POOL: Record<string, string> = {
-  requirements: "Which report do the managers need, and in which format?",
-  scope: "Could you rank these requests so we agree what comes first?",
-  ai_verification: "This line builds SQL with string interpolation, that's an injection risk.",
-  communication: "To confirm my understanding, I'll send you a written summary today.",
-  risk: "I'll escalate to the senior before touching the live system.",
-};
 
 async function wipe() {
   const tables = [
@@ -75,27 +68,6 @@ async function wipe() {
     "Batch",
   ];
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t}"`).join(", ")} CASCADE`);
-}
-
-function syntheticCompetencies(scenario: Scenario, target: number): CompetencyResult[] {
-  const offsets = [4, -3, 2, -5, 2, 1];
-  return finalise(
-    scenario.rubric.competencies.map((c, i) => {
-      const score = Math.max(
-        30,
-        Math.min(99, Math.round(target + offsets[i % offsets.length]! + between(-2, 2))),
-      );
-      return {
-        competency: c.id,
-        name: c.name,
-        weight: c.weight,
-        score,
-        level: scoreToLevel(score),
-        evidence: [EVIDENCE_POOL[c.id] ?? "Seeded historical session."],
-        rationale: "Synthetic historical session (seed data).",
-      };
-    }),
-  ).competencies;
 }
 
 function vivaCompetencies(target: number): CompetencyResult[] {
@@ -316,8 +288,64 @@ async function passedExplain(
   });
 }
 
+/** Play a scripted session through the real simulator engine and judges, backdated to `at`. */
+async function playScript(
+  userId: string,
+  script: LinhScript,
+  at: Date,
+  scenarioIds: Record<string, string>,
+): Promise<{ sessionId: string; judgementId: string; packId: string }> {
+  try {
+    return await playScriptOnce(userId, script, at, scenarioIds);
+  } catch (err) {
+    // A dropped connection to the hosted database: abandon the half-played session and retry once.
+    console.warn(`[seed] retrying ${script.slug} after: ${(err as Error).message.split("\n")[0]}`);
+    await prisma.simSession.updateMany({
+      where: { userId, status: "ACTIVE" },
+      data: { status: "ABANDONED" },
+    });
+    return playScriptOnce(userId, script, at, scenarioIds);
+  }
+}
+
+async function playScriptOnce(
+  userId: string,
+  script: LinhScript,
+  at: Date,
+  scenarioIds: Record<string, string>,
+) {
+  const sessionId = await sim.startSession(userId, scenarioIds[script.slug]!);
+  for (const q of script.assistant) await sim.askAssistant(userId, sessionId, q);
+  for (const m of script.client) await sim.sendClientMessage(userId, sessionId, m);
+  for (const [artifactId, line, text] of script.comments)
+    await sim.addArtifactComment(userId, sessionId, artifactId, line, text);
+  for (const a of script.actions) await sim.takeAction(userId, sessionId, a);
+  if (script.senior) await sim.sendSeniorMessage(userId, sessionId, script.senior, true);
+  await sim.submitRestatement(userId, sessionId, script.restatement);
+  const judgementId = await sim.endSession(userId, sessionId);
+  const msgs = await prisma.simMessage.findMany({ where: { sessionId }, orderBy: { createdAt: "asc" } });
+  for (const [i, m] of msgs.entries())
+    await prisma.simMessage.update({
+      where: { id: m.id },
+      data: { createdAt: new Date(at.getTime() + i * 60_000) },
+    });
+  await prisma.artifactComment.updateMany({ where: { sessionId }, data: { createdAt: at } });
+  await prisma.simSession.update({
+    where: { id: sessionId },
+    data: { startedAt: at, endedAt: new Date(at.getTime() + 2 * 3_600_000) },
+  });
+  await prisma.judgement.update({
+    where: { id: judgementId },
+    data: { createdAt: new Date(at.getTime() + 2 * 3_600_000) },
+  });
+  await prisma.auditLog.updateMany({ where: { entityId: judgementId }, data: { createdAt: at } });
+  const pack = await prisma.evidencePack.findFirstOrThrow({ where: { sessionId } });
+  return { sessionId, judgementId, packId: pack.id };
+}
+
 async function main() {
   process.env.LLM_PROVIDER = "mock"; // deterministic, no API calls during seeding
+  process.env.LLM_RATE_LIMIT_PER_MINUTE = "100000"; // the seed plays many sessions per user quickly
   resetLLM();
   console.log("[seed] wiping database…");
   await prisma.$executeRawUnsafe("CREATE EXTENSION IF NOT EXISTS vector");
@@ -591,6 +619,15 @@ async function main() {
       `[seed] Linh ${script.slug}: ${j.overallScore} (${j.grade}) ${j.passed ? "PASSED" : "not passed"}${j.valid ? "" : " INVALID"}`,
     );
   }
+  // Negative example in Linh's own history: a rushed first attempt at B1, before her A+ run.
+  {
+    const b1 = scenarios.find((x) => x.slug === "b1-retail-sales-report")!;
+    const at = day("2026-09-05");
+    const first = await playScript(linh.id, generateScript(b1, 0.3, "2026-09-05"), at, scenarioIds);
+    await prisma.evidencePack.delete({ where: { id: first.packId } });
+    const j = await prisma.judgement.findUniqueOrThrow({ where: { id: first.judgementId } });
+    console.log(`[seed] Linh first B1 attempt (negative example): ${j.overallScore} (${j.grade})`);
+  }
   await passedExplain(linh.id, linhPacks["b3-retail-broken-report"]!, day("2026-09-24"), [
     {
       reference: 'res.setHeader("Content-Disposition", `attachment; filename=${filename}`);',
@@ -802,6 +839,7 @@ async function main() {
   ];
 
   const openReviews: Prisma.ReviewItemCreateManyInput[] = [];
+  let tuan: { id: string; mentorId: string; at: Date } | undefined;
   const allFreshers: { id: string; stage: StageId; batchId: string }[] = [
     { id: linh.id, stage: "C3", batchId: batch2.id },
   ];
@@ -838,6 +876,8 @@ async function main() {
       },
     });
     allFreshers.push({ id: u.id, stage: spec.stage, batchId: spec.batch === "b1" ? batch1.id : batch2.id });
+    if (spec.name === "Tran Minh Tuan")
+      tuan = { id: u.id, mentorId, at: addDays(timeline[timeline.length - 1]!.enteredAt, 14) };
     await recordStages(u.id, mentorId, timeline);
     await seedTraining(
       u.id,
@@ -890,18 +930,30 @@ async function main() {
       for (const [mi, m] of modules.entries()) {
         const scenario = byModule(m)[(spec.name.length + mi) % byModule(m).length]!;
         const at = addDays(stageAt("B")!.enteredAt, 3 + mi * 5);
-        const target =
-          spec.special === "two-c" ? [68, 64][mi]! : Math.round(76 + spec.skill * 20 + between(-2, 2));
-        const session = await prisma.simSession.create({
-          data: {
-            userId: u.id,
-            scenarioId: scenarioIds[scenario.slug]!,
-            status: "JUDGED",
-            startedAt: at,
-            endedAt: at,
-            revealedRequirementIds: scenario.hiddenRequirements.slice(0, 3).map((r) => r.id),
-          },
-        });
+        // A real transcript, played through the engine and judges at this fresher's quality level.
+        const quality =
+          spec.special === "two-c"
+            ? [0.4, 0.35][mi]!
+            : stageIdx >= 2
+              ? 0.5 + spec.skill * 0.45
+              : 0.45 + spec.skill * 0.4;
+        let script = generateScript(scenario, quality, at.toISOString().slice(0, 10));
+        let played = await playScript(u.id, script, at, scenarioIds);
+        // Freshers past Stage B must have passed it: a failed attempt stays in their history as a
+        // negative example, followed by a stronger retake two days later.
+        for (let retry = 1; stageIdx >= 2 && retry <= 3; retry++) {
+          const first = await prisma.judgement.findUniqueOrThrow({ where: { id: played.judgementId } });
+          if (first.passed) break;
+          await prisma.evidencePack.delete({ where: { id: played.packId } });
+          const retakeAt = addDays(at, 2 * retry);
+          script = generateScript(
+            scenario,
+            Math.min(1, quality + 0.15 * retry),
+            retakeAt.toISOString().slice(0, 10),
+          );
+          played = await playScript(u.id, script, retakeAt, scenarioIds);
+        }
+        const session = { id: played.sessionId };
         const panel =
           spec.special === "two-c" && m === "B2"
             ? {
@@ -911,22 +963,29 @@ async function main() {
                 disagreement: true,
               }
             : undefined;
-        const j = await createJudgement({
-          userId: u.id,
-          module: m,
-          comps: syntheticCompetencies(scenario, target),
-          at,
-          sessionId: session.id,
-          panel,
-        });
+        const j = panel
+          ? await prisma.judgement.update({
+              where: { id: played.judgementId },
+              data: { panel: panel as Prisma.InputJsonValue },
+            })
+          : await prisma.judgement.findUniqueOrThrow({ where: { id: played.judgementId } });
         const pendingPack = spec.special === "pending-pack" && m === "B2";
-        const pack = await packFor(
-          u.id,
-          `${m} · ${scenario.title}`,
-          at,
-          { sessionId: session.id },
-          pendingPack ? "SUBMITTED" : "APPROVED",
-        );
+        const pack = await prisma.evidencePack.update({
+          where: { id: played.packId },
+          data: {
+            ...script.pack,
+            title: `${m} · ${scenario.title}`,
+            status: pendingPack ? "SUBMITTED" : "APPROVED",
+            submittedAt: at,
+            reviewedAt: pendingPack ? null : addDays(at, 1),
+            mentorComment: pendingPack
+              ? null
+              : j.passed
+                ? "Clear and well verified."
+                : "Thin verification: test it before you call it done.",
+            createdAt: at,
+          },
+        });
         if (pendingPack)
           openReviews.push({
             type: "EVIDENCE_PACK",
@@ -1055,6 +1114,25 @@ async function main() {
         where: { id: u.id },
         data: { tfadDays: tfad.days, tfadTaskId: tfad.taskId },
       });
+  }
+  // Negative example for mentors: Tuan's latest B1 retry, played through the real engine.
+  if (tuan) {
+    const { judgementId, packId } = await playScript(tuan.id, tuanNegativeScript, tuan.at, scenarioIds);
+    await prisma.evidencePack.update({
+      where: { id: packId },
+      data: { ...tuanNegativeScript.pack, status: "SUBMITTED", submittedAt: addDays(tuan.at, 1) },
+    });
+    openReviews.push({
+      type: "EVIDENCE_PACK",
+      fresherId: tuan.id,
+      refId: packId,
+      summary: "Evidence pack submitted: B1 retry · Daily sales report (negative example)",
+      createdAt: addDays(tuan.at, 1),
+    });
+    const j = await prisma.judgement.findUniqueOrThrow({ where: { id: judgementId } });
+    console.log(
+      `[seed] Tuan negative example B1: ${j.overallScore} (${j.grade}) ${j.passed ? "PASSED" : "not passed"}`,
+    );
   }
   await prisma.reviewItem.createMany({ data: openReviews });
 

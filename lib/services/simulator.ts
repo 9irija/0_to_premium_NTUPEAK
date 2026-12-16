@@ -366,6 +366,9 @@ export async function submitRestatement(userId: string, sessionId: string, text:
 }
 
 /** End the session: judge it, store an evidence-backed judgement, draft the evidence pack, and queue mentor reviews. */
+/** Hosted Postgres can be slow to hand out a connection: allow time, but stay inside a 60 s request. */
+const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
+
 export async function endSession(userId: string, sessionId: string) {
   const { session, scenario } = await loadOwned(sessionId, userId);
   const state = toEngineState(session);
@@ -457,7 +460,7 @@ export async function endSession(userId: string, sessionId: string) {
       after: { overall: result.overall, grade: result.grade, passed: result.passed, valid: result.valid },
     });
     return j;
-  });
+  }, TX_OPTIONS);
   return judgement.id;
 }
 

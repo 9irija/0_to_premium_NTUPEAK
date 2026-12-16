@@ -77,6 +77,8 @@ export default async function SimulatorPage() {
               .filter((s) => s.module === m)
               .map((s) => {
                 const past = sessions.filter((x) => x.scenario.title === s.title && x.status === "JUDGED");
+                // Sessions are newest first: show the latest result, and the best only if different.
+                const latest = past.find((p) => p.judgements[0])?.judgements[0];
                 const best = past
                   .flatMap((p) => p.judgements)
                   .sort((a, b) => b.overallScore - a.overallScore)[0];
@@ -96,10 +98,16 @@ export default async function SimulatorPage() {
                       <p className="text-xs text-ink-muted">
                         Client: {s.scenario.persona.name}, {s.scenario.persona.company} ·{" "}
                         {s.scenario.durationMinutes} simulated min
-                        {best && (
+                        {latest && (
                           <>
                             {" "}
-                            · best <GradeBadge grade={best.grade} />
+                            · latest <GradeBadge grade={latest.grade} /> ({latest.overallScore})
+                            {best && best !== latest && best.overallScore > latest.overallScore && (
+                              <>
+                                {" "}
+                                · best <GradeBadge grade={best.grade} />
+                              </>
+                            )}
                           </>
                         )}
                       </p>
@@ -129,7 +137,12 @@ export default async function SimulatorPage() {
                     {s.scenario.module} · {s.scenario.title}{" "}
                     <span className="text-ink-muted">· {fmtDate(s.startedAt)}</span>
                   </span>
-                  {s.judgements[0] && <GradeBadge grade={s.judgements[0].grade} />}
+                  {s.judgements[0] && (
+                    <span className="flex items-center gap-2 text-xs text-ink-muted tabular-nums">
+                      {s.judgements[0].overallScore}
+                      <GradeBadge grade={s.judgements[0].grade} />
+                    </span>
+                  )}
                 </Link>
               ))}
           </CardContent>

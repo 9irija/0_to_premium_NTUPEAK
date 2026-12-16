@@ -14,3 +14,4 @@ MY_LINKS.md
 docs/*claude_code_prompt*.md
 .claude
 CLAUDE.md
+docs/*.pdf

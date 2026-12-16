@@ -33,12 +33,13 @@ export function LoginForm({ demo }: { demo: boolean }) {
         {demo && (
           <div className="border-t border-line pt-4">
             <p className="mb-2 text-sm font-medium">Demo accounts (one click)</p>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2">
               {(
                 [
                   ["FRESHER", "Linh · Fresher"],
                   ["MENTOR", "Minh · Mentor"],
                   ["ADMIN", "Admin · PM"],
+                  ["STRUGGLING", "Tuan · Struggling fresher"],
                 ] as const
               ).map(([role, label]) => (
                 <Button

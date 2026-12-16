@@ -23,15 +23,16 @@ To go back to the embedded database, set `DATABASE_URL` to the local URL from `.
 
 ### Demo accounts
 
-| Role                             | Email                    | Password         |
-| -------------------------------- | ------------------------ | ---------------- |
-| Fresher (Linh, full journey)     | linh@zerotopremium.dev   | linh-demo-123    |
-| Mentor (Minh)                    | minh@zerotopremium.dev   | minh-demo-123    |
-| PM / Admin                       | admin@zerotopremium.dev  | admin-demo-123   |
-| New joiner (Vy, no training yet) | vy.new@zerotopremium.dev | fresher-demo-123 |
-| Other synthetic freshers         | _(see seed)_             | fresher-demo-123 |
+| Role                                        | Email                            | Password         |
+| ------------------------------------------- | -------------------------------- | ---------------- |
+| Fresher (Linh, full journey)                | linh@zerotopremium.dev           | linh-demo-123    |
+| Mentor (Minh)                               | minh@zerotopremium.dev           | minh-demo-123    |
+| PM / Admin                                  | admin@zerotopremium.dev          | admin-demo-123   |
+| New joiner (Vy, no training yet)            | vy.new@zerotopremium.dev         | fresher-demo-123 |
+| Struggling fresher (Tuan, negative example) | tran.minh.tuan@zerotopremium.dev | fresher-demo-123 |
+| Other synthetic freshers                    | _(see seed)_                     | fresher-demo-123 |
 
-Sign in as Vy to see the security induction gate from the start.
+Sign in as Vy to see the security induction gate from the start. Sign in as Tuan, or open **Example freshers** on the mentor dashboard, to see a negative example: the same B1 brief as Linh, failed with the mistakes the "From zero to delivered" session warns about (guessing instead of asking, customer data in public AI, trusting AI code because "it compiled", deploying without a reviewer, blaming "the AI").
 
 The login page has one-click demo buttons. A demo banner lets you switch roles and start the **5-minute guided tour**.
 
@@ -42,6 +43,14 @@ The login page has one-click demo buttons. A demo banner lets you switch roles a
 3. **AI viva**.
 
 Stage A advancement requires all three. Mentors see each fresher's training status on the fresher page.
+
+## Simulator grading and demo history
+
+- **Grades come from what you did.** Rule-based checks (hidden requirements uncovered, AI code flaws spotted in review, safe testing, escalation before risky actions, restating) are blended 50/50 with the AI judge, whose every score must quote the transcript. A one-word chat scores about 20 (D).
+- **The simulator page shows your latest grade** per scenario (and your best, if higher). Open any past session to see its full debrief.
+- **The clock is simulated.** Each message moves it forward (your time plus the client's reply delay). Running out of time is a warning, not an error.
+- **Seeded history is real.** Every seeded session is a stored transcript played through the same engine and judges: Linh's three strong sessions plus a rushed first B1 attempt (D), Tuan's failing sessions, and generated sessions for the other freshers at their skill level, including failed attempts followed by retakes.
+- **AI calls are time-limited.** Each one has a time limit (15 s for chat, 20 s for judging), retries at most once, and backs off for a minute after a rate limit, so a slow free-tier provider falls back to the offline replies instead of hanging.
 
 ## Voice
 

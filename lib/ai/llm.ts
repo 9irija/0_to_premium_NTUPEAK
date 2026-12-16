@@ -56,6 +56,21 @@ export interface LLM {
 
 const cache = new LruCache<unknown>(500);
 
+/**
+ * Keep every request well inside the host's time limit (Vercel: 60 s). A slow or rate-limited
+ * provider must never leave a fresher waiting: we time out, retry at most once, and after a
+ * rate-limit error skip the provider for a minute, using the deterministic fallback instead.
+ */
+const TEXT_TIMEOUT_MS = 15_000;
+const OBJECT_TIMEOUT_MS = 20_000;
+const COOL_DOWN_MS = 60_000;
+let coolDownUntil = 0;
+function noteFailure(err: unknown) {
+  const msg = String((err as Error)?.message ?? err);
+  if (/429|rate|quota|exhausted|too many/i.test(msg)) coolDownUntil = Date.now() + COOL_DOWN_MS;
+}
+const coolingDown = () => Date.now() < coolDownUntil;
+
 export function createLLM(provider: ProviderName, modelOverride?: string): LLM {
   if (provider === "mock") {
     return {
@@ -88,16 +103,20 @@ export function createLLM(provider: ProviderName, modelOverride?: string): LLM {
         if (hit !== undefined) return { value: hit, model: label, fallback: false };
       }
       try {
+        if (coolingDown()) throw new Error("provider cooling down after a rate limit");
         const model = await buildModel(provider, modelId);
         const { text } = await generateText({
           model,
           system: req.system,
           messages: req.messages,
           temperature: req.temperature ?? 0.7,
+          maxRetries: 1,
+          abortSignal: AbortSignal.timeout(TEXT_TIMEOUT_MS),
         });
         if (key) cache.set(key, text);
         return { value: text.trim(), model: label, fallback: false };
       } catch (err) {
+        noteFailure(err);
         console.error(
           `[ai] ${req.task} failed on ${label}, using deterministic fallback:`,
           (err as Error).message,
@@ -113,6 +132,7 @@ export function createLLM(provider: ProviderName, modelOverride?: string): LLM {
         if (hit !== undefined) return { value: hit, model: label, fallback: false };
       }
       try {
+        if (coolingDown()) throw new Error("provider cooling down after a rate limit");
         const model = await buildModel(provider, modelId);
         const { object } = await generateObject({
           model,
@@ -120,11 +140,14 @@ export function createLLM(provider: ProviderName, modelOverride?: string): LLM {
           system: req.system,
           prompt: req.prompt,
           temperature: req.temperature ?? 0.2,
+          maxRetries: 1,
+          abortSignal: AbortSignal.timeout(OBJECT_TIMEOUT_MS),
         });
         const value = req.schema.parse(object);
         if (key) cache.set(key, value);
         return { value, model: label, fallback: false };
       } catch (err) {
+        noteFailure(err);
         console.error(
           `[ai] ${req.task} failed on ${label}, using deterministic fallback:`,
           (err as Error).message,
