@@ -28,6 +28,8 @@ async function main() {
       "npx prisma db push --skip-generate --accept-data-loss",
       direct ? { ...process.env, DATABASE_URL: direct } : process.env,
     );
+    // The seed is a long admin job: use the direct connection too, which is steadier than the pooler.
+    if (direct) process.env.DATABASE_URL = direct;
     const { runSeed } = await import("../prisma/seed/index");
     await runSeed();
   } finally {

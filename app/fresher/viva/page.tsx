@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requirePageRole } from "@/lib/auth/rbac";
 import { businessRules } from "@/lib/domain/config";
+import { toMarks } from "@/lib/domain/grading";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, GradeBadge, PageHeader, StatusPill } from "@/components/ui/feedback";
 import { StartVivaButton } from "./start-viva";
@@ -28,8 +29,7 @@ export default async function VivaPage() {
           <CardTitle>{active ? "Continue your viva" : "Start a viva"}</CardTitle>
           <CardDescription>
             Topics: {businessRules.viva.topics.join(", ")}. Pass: grade B or better, i.e. at least{" "}
-            {businessRules.vivaPass.minOverall}% (
-            {(businessRules.vivaPass.minOverall / 100) * businessRules.rubricTotalMarks} of{" "}
+            {businessRules.vivaPass.minOverall}% ({toMarks(businessRules.vivaPass.minOverall)} of{" "}
             {businessRules.rubricTotalMarks} marks) with no topic rated Underprepared.
           </CardDescription>
         </CardHeader>

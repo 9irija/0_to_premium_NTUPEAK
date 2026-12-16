@@ -46,6 +46,7 @@ Stage A advancement requires all three. Mentors see each fresher's training stat
 
 ## Simulator grading and demo history
 
+- **Marks and pass rule.** Every rubric is marked out of **240**, split across competencies by weight, and shown as marks and a percentage. Grade bands: A+ ≥ 93%, A ≥ 86%, B ≥ 72%, C ≥ 50%, D below. **B or better passes** (≥ 72%, 172.8 / 240), provided no competency is Underprepared. An Underprepared competency caps the grade at C, so grade and pass always agree. All of this lives in `lib/domain/config.ts`.
 - **Grades come from what you did.** Rule-based checks (hidden requirements uncovered, AI code flaws spotted in review, safe testing, escalation before risky actions, restating) are blended 50/50 with the AI judge, whose every score must quote the transcript. A one-word chat scores about 20 (D).
 - **The simulator page shows your latest grade** per scenario (and your best, if higher). Open any past session to see its full debrief.
 - **The clock is simulated.** Each message moves it forward (your time plus the client's reply delay). Running out of time is a warning, not an error.

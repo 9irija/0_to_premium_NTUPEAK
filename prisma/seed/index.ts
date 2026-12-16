@@ -295,16 +295,18 @@ async function playScript(
   at: Date,
   scenarioIds: Record<string, string>,
 ): Promise<{ sessionId: string; judgementId: string; packId: string }> {
-  try {
-    return await playScriptOnce(userId, script, at, scenarioIds);
-  } catch (err) {
-    // A dropped connection to the hosted database: abandon the half-played session and retry once.
-    console.warn(`[seed] retrying ${script.slug} after: ${(err as Error).message.split("\n")[0]}`);
-    await prisma.simSession.updateMany({
-      where: { userId, status: "ACTIVE" },
-      data: { status: "ABANDONED" },
-    });
-    return playScriptOnce(userId, script, at, scenarioIds);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await playScriptOnce(userId, script, at, scenarioIds);
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      // A dropped connection to the hosted database: abandon the half-played session and retry.
+      console.warn(`[seed] retrying ${script.slug} (attempt ${attempt + 1}) after a database error`);
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+      await prisma.simSession
+        .updateMany({ where: { userId, status: "ACTIVE" }, data: { status: "ABANDONED" } })
+        .catch(() => undefined);
+    }
   }
 }
 
