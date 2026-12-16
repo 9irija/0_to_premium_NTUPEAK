@@ -31,7 +31,7 @@ export default async function SimulatorPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Flight Simulator"
+        title="AI Simulator"
         description="Practise real client situations safely. Clients are AI agents with hidden requirements; a PM and a senior reviewer join in. Sessions are judged on evidence from your transcript."
       />
       {!training.securityPassed && (

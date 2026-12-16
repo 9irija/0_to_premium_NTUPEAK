@@ -72,8 +72,11 @@ async function wipe() {
 
 function vivaCompetencies(target: number): CompetencyResult[] {
   return finalise(
-    ["Company policy", "Core concepts", "AI literacy", "Soft skills"].map((t, i) => {
-      const score = Math.max(30, Math.min(99, Math.round(target + [3, -2, 1, -3][i]! + between(-2, 2))));
+    businessRules.viva.topics.map((t, i) => {
+      const score = Math.max(
+        30,
+        Math.min(99, Math.round(target + [3, -2, 1, -3, 2, -1][i]! + between(-2, 2))),
+      );
       return {
         competency: t.toLowerCase().replace(/\s+/g, "_"),
         name: t,
@@ -498,6 +501,18 @@ async function main() {
       a: "I would list each change, ask the client to prioritise, and explain the trade-off: more scope means a later date or a separate change request. Then I confirm the agreement in writing and keep unrelated issues separate.",
       s: 93,
     },
+    {
+      topic: "Security awareness",
+      q: COURSE[12]!.questions[0]!,
+      a: "I would not click the link or reply. I would report it with the report-phishing button, because IT never asks for passwords, and I would never share my password or MFA code with anyone.",
+      s: 91,
+    },
+    {
+      topic: "Professional ownership",
+      q: COURSE[14]!.questions[0]!,
+      a: "I would tell my mentor early and be transparent that the change was AI-assisted, explain the impact and how I found it, and propose a fix with a test. It is my responsibility, so I will follow up until it is resolved.",
+      s: 94,
+    },
   ];
   const linhViva = await prisma.vivaSession.create({
     data: {
@@ -562,6 +577,24 @@ async function main() {
       level: "Exemplary",
       evidence: ["I would list each change, ask the client to prioritise, and explain the trade-off"],
       rationale: "Clear scope management.",
+    },
+    {
+      competency: "security_awareness",
+      name: "Security awareness",
+      weight: 1,
+      score: 91,
+      level: "Exemplary",
+      evidence: ["I would not click the link or reply"],
+      rationale: "Reports phishing; never shares credentials.",
+    },
+    {
+      competency: "professional_ownership",
+      name: "Professional ownership",
+      weight: 1,
+      score: 94,
+      level: "Exemplary",
+      evidence: ["I would tell my mentor early and be transparent that the change was AI-assisted"],
+      rationale: "Early, transparent, owns the fix.",
     },
   ];
   await createJudgement({

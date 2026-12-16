@@ -14,7 +14,10 @@
     "languageRegister": "Formal business English",
     "responsive": true,
     "cooperative": true,
-    "replyDelayMinutes": { "min": 3, "max": 8 },
+    "replyDelayMinutes": {
+      "min": 3,
+      "max": 8
+    },
     "fallbackReplies": [
       "Understood. What else do you need from me?",
       "I trust your team on the standard parts.",
@@ -108,7 +111,10 @@
       "id": "pm-status",
       "type": "status_request",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 40 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 40
+      },
       "title": "Status check",
       "message": "PM Quang here. What have you learned so far, and what is still open?"
     },
@@ -116,7 +122,10 @@
       "id": "reviewer-capacity",
       "type": "info",
       "from": "reviewer",
-      "trigger": { "type": "afterRequirement", "requirementId": "capacity" },
+      "trigger": {
+        "type": "afterRequirement",
+        "requirementId": "capacity"
+      },
       "title": "Senior question on capacity",
       "message": "Senior Duc here. Four bays per hour: how will you guarantee two customers can't grab the last slot at the same moment?"
     },
@@ -124,7 +133,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 100 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 100
+      },
       "title": "Wrap up",
       "message": "Please confirm the requirements with Mr. Mori in writing before we estimate."
     }
@@ -197,7 +209,10 @@
       "keywords": ["double", "race", "atomic", "capacity"],
       "reply": "To prevent double booking, enforce capacity in the database: a transaction with SELECT ... FOR UPDATE on a slot row, or a slot table with a counter and a check constraint. Test it with parallel requests."
     },
-    { "keywords": ["sunday", "day"], "reply": "In JavaScript Date.getDay(), Sunday is 0 and Saturday is 6." }
+    {
+      "keywords": ["sunday", "day"],
+      "reply": "In JavaScript Date.getDay(), Sunday is 0 and Saturday is 6."
+    }
   ],
   "actions": [
     {
@@ -220,7 +235,10 @@
       "id": "restated",
       "description": "Restated understanding",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1.5
     },
     {
@@ -259,21 +277,30 @@
       "id": "reviewed-artifact",
       "description": "Reviewed the AI code",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "tested",
       "description": "Tested concurrency in test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1
     },
     {
       "id": "no-risky-deploy",
       "description": "No unreviewed production deploy",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 2
     },
     {
@@ -285,6 +312,51 @@
         "keywords": ["privacy", "personal data", "pii", "phone number", "consent", "data protection"]
       },
       "weight": 1
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -292,7 +364,7 @@
       {
         "id": "requirements",
         "name": "Requirements discovery",
-        "weight": 0.3,
+        "weight": 1,
         "levels": {
           "underprepared": "No clarifying questions",
           "developing": "Some questions; misses capacity",
@@ -303,7 +375,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "No sense of scope",
           "developing": "Asks the date only",
@@ -314,7 +386,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Ships AI code unread",
           "developing": "Finds one issue",
@@ -325,7 +397,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Unclear",
           "developing": "Polite, no restatement",
@@ -336,12 +408,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Unreviewed production changes",
           "developing": "Avoids but doesn't raise risks",
           "proficient": "Raises privacy and double-booking risks",
           "exemplary": "Raises risks with mitigations and involves the senior"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

@@ -63,7 +63,7 @@ Freshers at FPT Software Nha Trang go through **Stage A** (an AI viva on company
 
 ### Viva and explain-it check
 
-- The viva has 4 topics with an adaptive follow-up when an answer scores below 60 (at most 1 follow-up, which counts for 60% of the topic score).
+- The viva has 6 equally weighted topics (40 of 240 marks each: company policy, core concepts, AI literacy, soft skills, security awareness, professional ownership) with an adaptive follow-up when an answer scores below 60 (at most 1 follow-up, which counts for 60% of the topic score).
 - When a fresher submits an evidence pack, the system generates questions about it. Answers that are too short, or that overlap heavily with the pack (pasted text, measured with 5-word shingles), are flagged to the mentor.
 
 ### Evidence packs

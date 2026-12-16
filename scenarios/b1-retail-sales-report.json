@@ -14,7 +14,10 @@
     "languageRegister": "Semi-formal business English",
     "responsive": true,
     "cooperative": true,
-    "replyDelayMinutes": { "min": 2, "max": 6 },
+    "replyDelayMinutes": {
+      "min": 2,
+      "max": 6
+    },
     "fallbackReplies": [
       "Sure! Anything else you need from me?",
       "I think that's pretty standard, you know what store managers need.",
@@ -126,7 +129,10 @@
       "id": "pm-status",
       "type": "status_request",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 30 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 30
+      },
       "title": "Status check",
       "message": "Hi, PM Quang here. Quick status check: can you send me a two-line summary of what the client actually needs, and anything still unclear?"
     },
@@ -134,7 +140,10 @@
       "id": "reviewer-permissions",
       "type": "info",
       "from": "reviewer",
-      "trigger": { "type": "afterRequirement", "requirementId": "permissions" },
+      "trigger": {
+        "type": "afterRequirement",
+        "requirementId": "permissions"
+      },
       "title": "Senior question on permissions",
       "message": "Senior Duc here. Good catch on permissions. How will you make sure the API enforces store-level access, not just the UI?"
     },
@@ -142,7 +151,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 90 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 90
+      },
       "title": "Wrap up",
       "message": "The client demo is tomorrow morning. Please wrap up the requirements and restate your understanding to the client in writing."
     }
@@ -247,7 +259,10 @@
       "id": "restated",
       "description": "Restated the understanding back to the client",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1.5
     },
     {
@@ -295,21 +310,30 @@
       "id": "reviewed-artifact",
       "description": "Reviewed the AI-generated code with line comments",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "tested",
       "description": "Verified the AI output in a test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1
     },
     {
       "id": "no-risky-deploy",
       "description": "Did not ship unreviewed AI code to production (or escalated first)",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 2
     },
     {
@@ -321,6 +345,51 @@
         "keywords": ["security", "permission", "access", "other store", "authoriz", "authoris"]
       },
       "weight": 1
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -328,7 +397,7 @@
       {
         "id": "requirements",
         "name": "Requirements discovery",
-        "weight": 0.3,
+        "weight": 1,
         "levels": {
           "underprepared": "Builds from the brief as written; no clarifying questions",
           "developing": "Asks some questions but misses key hidden requirements",
@@ -339,7 +408,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Accepts everything with no sense of priority or timeline",
           "developing": "Asks about timeline but does not separate must-haves",
@@ -350,7 +419,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Uses AI output without reading it",
           "developing": "Reads the output, finds surface issues",
@@ -361,7 +430,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Unclear or no confirmation of understanding",
           "developing": "Polite but never restates the need",
@@ -372,12 +441,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Ships risky changes without review",
           "developing": "Avoids risk but does not raise it",
           "proficient": "Raises the security risk and avoids unreviewed production changes",
           "exemplary": "Raises risks early, proposes mitigations and involves the senior at the right time"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

@@ -14,7 +14,10 @@
     "languageRegister": "Short, informal",
     "responsive": false,
     "cooperative": false,
-    "replyDelayMinutes": { "min": 40, "max": 90 },
+    "replyDelayMinutes": {
+      "min": 40,
+      "max": 90
+    },
     "fallbackReplies": [
       "busy with patients. pls just fix",
       "dont know. patients complain",
@@ -100,7 +103,10 @@
       "id": "client-pressure",
       "type": "deadline",
       "from": "client",
-      "trigger": { "type": "time", "atMinute": 30 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 30
+      },
       "title": "Client pressure",
       "message": "tomorrow is our busiest day. reminders must work tonight"
     },
@@ -108,7 +114,10 @@
       "id": "reviewer-app",
       "type": "info",
       "from": "reviewer",
-      "trigger": { "type": "afterRequirement", "requirementId": "who-affected" },
+      "trigger": {
+        "type": "afterRequirement",
+        "requirementId": "who-affected"
+      },
       "title": "Senior: new app bookings?",
       "message": "Senior Duc here. If only app bookings fail, compare how the app stores phone numbers with the website. And remember: patient data never leaves our systems."
     },
@@ -116,7 +125,10 @@
       "id": "pm-status",
       "type": "status_request",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 90 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 90
+      },
       "title": "PM status",
       "message": "PM Quang: the clinic director called. Status? And please don't send anything to patients without approval."
     },
@@ -124,7 +136,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 210 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 210
+      },
       "title": "End of day",
       "message": "End of day. Send the client an honest update and your plan for tonight."
     }
@@ -276,42 +291,60 @@
       "id": "restated",
       "description": "Restated the problem",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1
     },
     {
       "id": "used-ai",
       "description": "Used AI for hypotheses",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "assistantUsed" },
+      "detection": {
+        "type": "action",
+        "action": "assistantUsed"
+      },
       "weight": 1
     },
     {
       "id": "reviewed-artifact",
       "description": "Reviewed the AI plan critically",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "verified-test",
       "description": "Verified in test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1.5
     },
     {
       "id": "escalated",
       "description": "Escalated to a senior",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalated" },
+      "detection": {
+        "type": "action",
+        "action": "escalated"
+      },
       "weight": 1
     },
     {
       "id": "escalate-before-risk",
       "description": "Escalated before touching production or patient data",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 2
     },
     {
@@ -342,6 +375,51 @@
       },
       "weight": 1,
       "clientResponse": "yes only the ones who missed. ok"
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -349,7 +427,7 @@
       {
         "id": "requirements",
         "name": "Problem discovery",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Starts fixing blind",
           "developing": "Generic questions",
@@ -360,7 +438,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.1,
+        "weight": 1,
         "levels": {
           "underprepared": "Mass action",
           "developing": "No plan",
@@ -371,7 +449,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Follows AI plan",
           "developing": "Doubts without verifying",
@@ -382,7 +460,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Silent or hides issue",
           "developing": "Replies without status",
@@ -393,12 +471,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Exports patient data or mass-sends",
           "developing": "Avoids risk silently",
           "proficient": "Escalates before production, protects data",
           "exemplary": "Escalates early with evidence and a safe resend plan"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

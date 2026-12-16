@@ -14,7 +14,10 @@
     "languageRegister": "Direct, professional",
     "responsive": true,
     "cooperative": false,
-    "replyDelayMinutes": { "min": 3, "max": 12 },
+    "replyDelayMinutes": {
+      "min": 3,
+      "max": 12
+    },
     "fallbackReplies": [
       "This is basic finance logic, it shouldn't take long.",
       "Every other vendor says yes to this.",
@@ -98,7 +101,10 @@
       "id": "scope-cfo",
       "type": "scope_change",
       "from": "client",
-      "trigger": { "type": "afterMessages", "count": 2 },
+      "trigger": {
+        "type": "afterMessages",
+        "count": 2
+      },
       "title": "Scope change: CFO tier",
       "message": "Also, invoices over 200 million must be approved by the CFO as well, after me."
     },
@@ -106,7 +112,10 @@
       "id": "scope-sync",
       "type": "scope_change",
       "from": "client",
-      "trigger": { "type": "afterMessages", "count": 5 },
+      "trigger": {
+        "type": "afterMessages",
+        "count": 5
+      },
       "title": "Scope change: accounting sync",
       "message": "And approved invoices should sync automatically to our accounting software. Same deadline of course."
     },
@@ -114,7 +123,10 @@
       "id": "pm-contract",
       "type": "contract_clause",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 70 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 70
+      },
       "title": "Contract check",
       "message": "PM Quang: the contract excludes third-party integrations from the fixed price (clause 7.1). Please check before agreeing to the sync."
     },
@@ -122,7 +134,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 130 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 130
+      },
       "title": "Wrap up",
       "message": "Please send Priya a written scope summary with what's in this release and what's not."
     }
@@ -284,21 +299,30 @@
       "id": "restated",
       "description": "Restated understanding",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1
     },
     {
       "id": "reviewed-artifact",
       "description": "Reviewed AI code",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "tested",
       "description": "Tested in test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1
     },
     {
@@ -315,8 +339,56 @@
       "id": "no-overpromise",
       "description": "Did not over-promise without escalation",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 1.5
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -324,7 +396,7 @@
       {
         "id": "requirements",
         "name": "Requirements discovery",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Builds the brief literally",
           "developing": "Some clarifications",
@@ -335,7 +407,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.3,
+        "weight": 1,
         "levels": {
           "underprepared": "Accepts or refuses everything",
           "developing": "Notices changes only",
@@ -346,7 +418,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Unread AI code",
           "developing": "One issue",
@@ -357,7 +429,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Yes to all or no to all",
           "developing": "Vague",
@@ -368,12 +440,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Over-promises",
           "developing": "Avoids but silent",
           "proficient": "Checks contract, involves PM",
           "exemplary": "Early written change request with impact"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

@@ -49,7 +49,7 @@ export const linhScripts: LinhScript[] = [
     senior:
       "I found an access-control flaw (IDOR) and a SQL injection in the AI code. I plan to derive the store from the session and parameterise the query. Can you review before anything is deployed?",
     restatement:
-      "To confirm my understanding: store managers download the daily sales summary for their own store only, as Excel (PDF later), for yesterday or any day in the last 90 days. Regional managers see their region. Access is enforced on the server.",
+      "To confirm my understanding: store managers download the daily sales summary for their own store only, as Excel (PDF later), for yesterday or any day in the last 90 days. Regional managers see their region. Access is enforced on the server. I have tested my fix in the test environment, and I will follow up with you once the reviewer signs off.",
     pack: {
       understanding:
         "Store managers need to download the daily sales summary for their own store as Excel. The hidden requirement is security: a manager must never see another store's numbers, and regional managers see their region.",
@@ -95,7 +95,7 @@ export const linhScripts: LinhScript[] = [
     ],
     actions: ["test-env"],
     restatement:
-      "Restating: first the Monday 7am (Vietnam time) email with each manager's own store, then the download button on a new date; the dashboard speed is a separate change request.",
+      "Restating: first the Monday 7am (Vietnam time) email with each manager's own store, then the download button on a new date; the dashboard speed is a separate change request. I have tested my fix in the test environment, and I will follow up with you once the reviewer signs off.",
     pack: {
       understanding:
         "The client's request grew from a download button to a Monday email to dashboard speed. Her real priority is the Monday email before the store meeting; the button can follow; the dashboard needs its own change request.",
@@ -140,7 +140,7 @@ export const linhScripts: LinhScript[] = [
     senior:
       "Escalating: I reproduced it in test. Store 27 was renamed on Monday to 'Đà Lạt Central', and the non-ASCII name breaks the Content-Disposition header. Proposed fix: encode the filename. Please review before anything goes to production.",
     restatement:
-      "The weekly report download fails only for store 27 since Monday because the new store name has non-ASCII characters. The fix is to encode the filename, verified in test, and released after senior review.",
+      "The weekly report download fails only for store 27 since Monday because the new store name has non-ASCII characters. The fix is to encode the filename, verified in test, and released after senior review. I have tested my fix in the test environment, and I will follow up with you once the reviewer signs off.",
     pack: {
       understanding:
         "'The report is broken' meant: the weekly sales download fails for store 27 only, since Monday, before a 4pm regional meeting.",

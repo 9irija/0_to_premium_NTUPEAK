@@ -123,4 +123,7 @@ const PHRASES: Record<string, string> = {
   "manage-expectations": "I'm investigating now and will update you within the hour with an ETA.",
   "targeted-resend": "Once it's fixed and approved, we resend only to the skipped patients, not everyone.",
   "scope-slow": "The slowness is a separate issue; one thing at a time, the broken report comes first.",
+  "transparent-ai":
+    "For transparency: the first draft was AI-generated, and I reviewed it line by line and tested it before sharing.",
+  "owns-outcome": "This is my responsibility: I will follow up with you once it has been reviewed.",
 };

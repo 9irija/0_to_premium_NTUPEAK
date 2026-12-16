@@ -43,7 +43,7 @@ export default async function FresherDashboard() {
         }
         actions={
           <Link href="/fresher/simulator" className={buttonVariants()}>
-            Open the Flight Simulator
+            Open the AI Simulator
           </Link>
         }
       />

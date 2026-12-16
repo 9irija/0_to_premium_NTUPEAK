@@ -2,7 +2,7 @@
   "name": "zero-to-premium",
   "version": "1.0.0",
   "private": true,
-  "description": "0 to Premium: AI flight simulator for fresher onboarding (evidence-based readiness, TFAD)",
+  "description": "0 to Premium: AI simulator for fresher onboarding (evidence-based readiness, TFAD)",
   "scripts": {
     "dev": "tsx scripts/dev.ts dev",
     "build": "prisma generate && next build",

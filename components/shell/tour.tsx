@@ -25,7 +25,7 @@ export const TOUR_STEPS: { role: Role; path: string; title: string; body: string
   {
     role: "FRESHER",
     path: "/fresher/simulator",
-    title: "3 · The Flight Simulator",
+    title: "3 · The AI Simulator",
     body: "Six synthetic client scenarios across B1 (easy), B2 (scope changes) and B3 (unresponsive). Hidden requirements are revealed only when you ask the right questions. Start one to try it live in mock mode.",
   },
   {

@@ -12,7 +12,7 @@ export type StageId = (typeof STAGES)[number];
 
 export const STAGE_LABELS: Record<StageId, string> = {
   A: "Stage A · Foundation",
-  B: "Stage B · Flight Simulator",
+  B: "Stage B · AI Simulator",
   C1: "Stage C1 · Shadow",
   C2: "Stage C2 · Co-Lead",
   C3: "Stage C3 · Lead",
@@ -74,7 +74,15 @@ export const businessRules = {
   },
   /** Viva length: one question per topic, plus adaptive follow-ups. */
   viva: {
-    topics: ["Company policy", "Core concepts", "AI literacy", "Soft skills"],
+    /** Six topics, equally weighted: 40 of 240 marks each, the same shape as the simulator rubric. */
+    topics: [
+      "Company policy",
+      "Core concepts",
+      "AI literacy",
+      "Soft skills",
+      "Security awareness",
+      "Professional ownership",
+    ],
     followUpBelowScore: 60,
     maxFollowUpsPerTopic: 1,
   },

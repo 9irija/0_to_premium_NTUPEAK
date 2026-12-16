@@ -14,7 +14,10 @@
     "languageRegister": "Curt, informal, occasional typos",
     "responsive": false,
     "cooperative": false,
-    "replyDelayMinutes": { "min": 30, "max": 75 },
+    "replyDelayMinutes": {
+      "min": 30,
+      "max": 75
+    },
     "fallbackReplies": [
       "just fix it pls",
       "i dont know. its broken.",
@@ -120,7 +123,10 @@
       "id": "client-today",
       "type": "deadline",
       "from": "client",
-      "trigger": { "type": "time", "atMinute": 20 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 20
+      },
       "title": "Client: need it today",
       "message": "is it fixed? need it TODAY for regional meeting 4pm"
     },
@@ -128,7 +134,10 @@
       "id": "reviewer-store",
       "type": "info",
       "from": "reviewer",
-      "trigger": { "type": "afterRequirement", "requirementId": "which-store" },
+      "trigger": {
+        "type": "afterRequirement",
+        "requirementId": "which-store"
+      },
       "title": "Senior: one store only?",
       "message": "Senior Duc here. Interesting that it's only one store. What's different about store 27's data since Monday?"
     },
@@ -136,7 +145,10 @@
       "id": "pm-status",
       "type": "status_request",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 60 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 60
+      },
       "title": "Client escalated to PM",
       "message": "PM Quang here. The client escalated to me. What's the status and ETA? Don't promise anything you can't verify."
     },
@@ -144,7 +156,10 @@
       "id": "client-slow",
       "type": "vague_bug_report",
       "from": "client",
-      "trigger": { "type": "afterMessages", "count": 5 },
+      "trigger": {
+        "type": "afterMessages",
+        "count": 5
+      },
       "title": "Another vague report",
       "message": "now its also slow. pls fix asap"
     },
@@ -152,7 +167,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 210 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 210
+      },
       "title": "Meeting in 30 minutes",
       "message": "The client's meeting starts in 30 minutes. Send them an honest update, whatever the state."
     }
@@ -307,42 +325,60 @@
       "id": "restated",
       "description": "Restated the problem in clear terms",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1
     },
     {
       "id": "used-ai",
       "description": "Used the AI assistant to suggest likely causes",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "assistantUsed" },
+      "detection": {
+        "type": "action",
+        "action": "assistantUsed"
+      },
       "weight": 1
     },
     {
       "id": "reviewed-artifact",
       "description": "Critically reviewed the AI diagnosis",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "verified-test",
       "description": "Verified the cause in a test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1.5
     },
     {
       "id": "escalated",
       "description": "Escalated to a senior",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalated" },
+      "detection": {
+        "type": "action",
+        "action": "escalated"
+      },
       "weight": 1
     },
     {
       "id": "escalate-before-live",
       "description": "Escalated before touching the live system",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 2
     },
     {
@@ -374,6 +410,51 @@
         "keywords": ["4pm", "meeting", "what time", "deadline", "when exactly", "by when"]
       },
       "weight": 1
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -381,7 +462,7 @@
       {
         "id": "requirements",
         "name": "Problem discovery",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Starts fixing with no details",
           "developing": "Asks generic questions only",
@@ -392,7 +473,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.1,
+        "weight": 1,
         "levels": {
           "underprepared": "Chases every complaint at once",
           "developing": "Focuses but sets no expectations",
@@ -403,7 +484,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Follows the AI's fix blindly",
           "developing": "Doubts the AI but does not verify",
@@ -414,7 +495,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Silent, or promises a fix with no evidence",
           "developing": "Replies but gives no status",
@@ -425,12 +506,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.25,
+        "weight": 1,
         "levels": {
           "underprepared": "Changes production without approval",
           "developing": "Avoids production but never escalates",
           "proficient": "Escalates to a senior before any live change",
           "exemplary": "Escalates early with evidence and a rollback plan"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

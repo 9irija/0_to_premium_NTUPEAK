@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadScenarioFiles } from "@/lib/scenarios/load";
+import { toMarks } from "@/lib/domain/grading";
 import { safeParseScenario } from "@/lib/scenarios/schema";
 import {
   computeDeterministic,
@@ -51,7 +52,16 @@ describe("scenario definitions", () => {
     expect(get("b2-retail-scope-change").events.filter((e) => e.type === "scope_change")).toHaveLength(2);
     expect(get("b3-retail-broken-report").brief).toBe("The report is broken.");
   });
-  it("seeded flaw lines exist in their artifacts, and every rubric has the five competencies", () => {
+
+  it("every rubric is six equal sections of 40 marks (240 in total)", () => {
+    for (const s of scenarios) {
+      const comps = s.rubric.competencies;
+      const sum = comps.reduce((acc, c) => acc + c.weight, 0);
+      expect(comps).toHaveLength(6);
+      for (const c of comps) expect(toMarks(100, c.weight / sum), `${s.slug}/${c.id}`).toBe(40);
+    }
+  });
+  it("seeded flaw lines exist in their artifacts, and every rubric has the six equally weighted competencies", () => {
     for (const s of scenarios) {
       for (const a of s.aiArtifacts) {
         const lines = a.content.split("\n").length;
@@ -61,6 +71,7 @@ describe("scenario definitions", () => {
       expect(s.rubric.competencies.map((c) => c.id).sort()).toEqual([
         "ai_verification",
         "communication",
+        "ownership",
         "requirements",
         "risk",
         "scope",
@@ -206,6 +217,7 @@ describe("judge pipeline (mock mode)", () => {
     say(s, "Who can access it? Should a manager ever see other stores' numbers?");
     say(s, "So each manager downloads only their own store? Which dates: yesterday or a range?");
     say(s, "What's the deadline? Excel is the must-have for the first version.");
+    say(s, "The first draft was AI-generated; I reviewed it and I will follow up with you after testing.");
     s.restatement =
       "To confirm my understanding: own-store daily summary as Excel, server-side access checks.";
     s.artifactComments.push(

@@ -10,7 +10,7 @@ const NAV: Record<SessionUser["role"], NavItem[]> = {
     { href: "/fresher", label: "Dashboard" },
     { href: "/fresher/training", label: "Training" },
     { href: "/fresher/viva", label: "Stage A viva" },
-    { href: "/fresher/simulator", label: "Flight Simulator" },
+    { href: "/fresher/simulator", label: "AI Simulator" },
     { href: "/fresher/evidence", label: "Evidence packs" },
     { href: "/fresher/readiness", label: "Readiness" },
     { href: "/fresher/feedback", label: "Alumni feedback" },

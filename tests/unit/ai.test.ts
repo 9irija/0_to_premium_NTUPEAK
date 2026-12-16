@@ -171,10 +171,12 @@ describe("viva", () => {
       { id: "3", topic: "AI literacy", question: "", chunkIds: [], isFollowUp: false, score: 40 },
       { id: "4", topic: "AI literacy", question: "", chunkIds: [], isFollowUp: true, score: 90 },
       { id: "5", topic: "Soft skills", question: "", chunkIds: [], isFollowUp: false, score: 90 },
+      { id: "6", topic: "Security awareness", question: "", chunkIds: [], isFollowUp: false, score: 90 },
+      { id: "7", topic: "Professional ownership", question: "", chunkIds: [], isFollowUp: false, score: 90 },
     ];
     const r = scoreViva(turns);
     expect(r.competencies.find((c) => c.name === "AI literacy")!.score).toBe(70);
-    expect(r.overall).toBe(85);
+    expect(r.overall).toBe(86.7);
     expect(r.passed).toBe(true);
     expect(scoreViva(turns.slice(0, 2)).passed).toBe(false);
   });

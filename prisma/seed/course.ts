@@ -154,4 +154,52 @@ export const COURSE: CourseSeed[] = [
     keyTerms: ["context", "tested", "root cause", "feedback", "review rounds"],
     followUp: "What would you write in the pull request description to help the reviewer?",
   },
+  {
+    topic: "Security awareness",
+    title: "Phishing, credentials and devices",
+    content:
+      "Never share passwords, tokens or MFA codes with anyone, including colleagues or people claiming to be IT. Report suspicious emails with the report-phishing button instead of clicking links or replying. Lock your screen whenever you leave your desk, keep company data on company devices only, and never commit secrets such as API keys to a repository: use the approved secrets manager.",
+    questions: [
+      "You get an urgent email from 'IT' asking you to confirm your password through a link. What do you do?",
+      "You realise you committed an API key to the project repository. What are your next steps?",
+    ],
+    keyTerms: ["report", "phishing", "secrets", "rotate", "never share"],
+    followUp: "Why is deleting the commit not enough once a secret has been pushed?",
+  },
+  {
+    topic: "Security awareness",
+    title: "Secure coding basics",
+    content:
+      "Treat all input as untrusted. Enforce access control on the server, never only in the user interface. Use parameterised queries to prevent SQL injection, validate and encode output, and keep dependencies from approved sources. AI-generated code must get the same security review as human code, because it often omits access checks.",
+    questions: [
+      "Why must access control be enforced on the server and not only by hiding buttons in the UI?",
+      "What security problems do you look for when reviewing AI-generated code?",
+    ],
+    keyTerms: ["server", "access control", "parameterised", "untrusted", "review"],
+    followUp: "Give a concrete example of an access-control bug and how you would fix it.",
+  },
+  {
+    topic: "Professional ownership",
+    title: "Owning your work, including AI-assisted work",
+    content:
+      "You are accountable for everything you submit, whether you wrote it or an AI drafted it. Be transparent about what was AI-generated and how you verified it. When you make a mistake, say so early, explain the impact and propose a fix; hiding problems makes them bigger. Follow up on what you promised without being chased.",
+    questions: [
+      "Your AI-assisted change caused a bug in testing. How do you tell your mentor, and what do you say?",
+      "Why should you tell a reviewer which parts of your work were drafted by an AI?",
+    ],
+    keyTerms: ["accountable", "transparent", "early", "impact", "follow up"],
+    followUp: "What would you do differently next time so the same mistake does not happen again?",
+  },
+  {
+    topic: "Professional ownership",
+    title: "Escalating at the right time",
+    content:
+      "Escalate when a decision is above your authority, when there is a security or data risk, or when you have been stuck for more than about half a day. A good escalation says what happened, what you tried, what you need and by when. Escalating early is professional, not a weakness; staying silent until a deadline is missed is the real failure.",
+    questions: [
+      "You have been stuck on a task for a day and the deadline is tomorrow. What do you do?",
+      "What makes an escalation message useful to a senior engineer?",
+    ],
+    keyTerms: ["escalate", "tried", "need", "deadline", "early"],
+    followUp: "Write the escalation message you would send, in two or three sentences.",
+  },
 ];

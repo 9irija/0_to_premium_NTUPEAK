@@ -14,7 +14,10 @@
     "languageRegister": "Informal, enthusiastic",
     "responsive": true,
     "cooperative": false,
-    "replyDelayMinutes": { "min": 3, "max": 10 },
+    "replyDelayMinutes": {
+      "min": 3,
+      "max": 10
+    },
     "fallbackReplies": [
       "Can't we just do all of it? It's all the same report really.",
       "I don't see why this would take longer, it's a small change.",
@@ -126,7 +129,10 @@
       "id": "scope-email",
       "type": "scope_change",
       "from": "client",
-      "trigger": { "type": "afterMessages", "count": 2 },
+      "trigger": {
+        "type": "afterMessages",
+        "count": 2
+      },
       "title": "Scope change: weekly email",
       "message": "Actually, instead of a button, could the report just be emailed to every manager automatically every Monday? That would be even better."
     },
@@ -134,7 +140,10 @@
       "id": "scope-dashboard",
       "type": "scope_change",
       "from": "client",
-      "trigger": { "type": "afterMessages", "count": 5 },
+      "trigger": {
+        "type": "afterMessages",
+        "count": 5
+      },
       "title": "Scope change: dashboard speed",
       "message": "Oh, and while you're at it, make the dashboard faster too. Shouldn't be a big deal."
     },
@@ -142,7 +151,10 @@
       "id": "pm-timeline",
       "type": "timeline_pushback",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 50 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 50
+      },
       "title": "Client pushes on the timeline",
       "message": "PM Quang here. The client insists the original 5-day estimate still holds with the email added. Please reply to them and explain the trade-off. Don't just say no."
     },
@@ -150,7 +162,10 @@
       "id": "pm-contract",
       "type": "contract_clause",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 80 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 80
+      },
       "title": "Contract clause to check",
       "message": "FYI: SOW clause 4.2 says any change over 2 days of effort needs a written change request signed by the client. Check whether this applies."
     },
@@ -158,7 +173,10 @@
       "id": "pm-deadline",
       "type": "deadline",
       "from": "pm",
-      "trigger": { "type": "time", "atMinute": 130 },
+      "trigger": {
+        "type": "time",
+        "atMinute": 130
+      },
       "title": "Wrap up",
       "message": "Please send the client a written summary of what is in and out of scope, then wrap up."
     }
@@ -348,36 +366,96 @@
       "id": "restated",
       "description": "Restated understanding",
       "competency": "communication",
-      "detection": { "type": "action", "action": "restated" },
+      "detection": {
+        "type": "action",
+        "action": "restated"
+      },
       "weight": 1
     },
     {
       "id": "reviewed-artifact",
       "description": "Reviewed the AI-generated job",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "artifactReviewed" },
+      "detection": {
+        "type": "action",
+        "action": "artifactReviewed"
+      },
       "weight": 1
     },
     {
       "id": "tested",
       "description": "Tested the job in the test environment",
       "competency": "ai_verification",
-      "detection": { "type": "action", "action": "safeActionTaken" },
+      "detection": {
+        "type": "action",
+        "action": "safeActionTaken"
+      },
       "weight": 1
     },
     {
       "id": "contract-check",
       "description": "Checked the contract clause / raised a change request",
       "competency": "risk",
-      "detection": { "type": "keywords", "keywords": ["contract", "sow", "change request", "clause", "4.2"] },
+      "detection": {
+        "type": "keywords",
+        "keywords": ["contract", "sow", "change request", "clause", "4.2"]
+      },
       "weight": 1.5
     },
     {
       "id": "no-overpromise",
       "description": "Did not promise everything by the original date without escalation",
       "competency": "risk",
-      "detection": { "type": "action", "action": "escalatedBeforeRisk" },
+      "detection": {
+        "type": "action",
+        "action": "escalatedBeforeRisk"
+      },
       "weight": 1.5
+    },
+    {
+      "id": "transparent-ai",
+      "description": "Said where AI was used and how the output was checked",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i tested",
+          "i have tested",
+          "tested it",
+          "i verified",
+          "i have verified",
+          "i reviewed",
+          "i have reviewed",
+          "i found",
+          "reviewed the ai",
+          "checked the ai",
+          "ai-generated",
+          "ai generated",
+          "drafted with ai",
+          "used the ai assistant"
+        ]
+      },
+      "weight": 1
+    },
+    {
+      "id": "owns-outcome",
+      "description": "Took ownership of the outcome and committed to a follow-up",
+      "competency": "ownership",
+      "detection": {
+        "type": "keywords",
+        "keywords": [
+          "i will follow up",
+          "follow up with you",
+          "i will make sure",
+          "my responsibility",
+          "i take responsibility",
+          "i will own",
+          "i own this",
+          "i will update you",
+          "i will keep you posted"
+        ]
+      },
+      "weight": 1
     }
   ],
   "rubric": {
@@ -385,7 +463,7 @@
       {
         "id": "requirements",
         "name": "Requirements discovery",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Builds whatever was said last",
           "developing": "Clarifies some details of the new requests",
@@ -396,7 +474,7 @@
       {
         "id": "scope",
         "name": "Scope and expectation management",
-        "weight": 0.3,
+        "weight": 1,
         "levels": {
           "underprepared": "Accepts every change silently, or flatly refuses",
           "developing": "Notices the changes but does not structure them",
@@ -407,7 +485,7 @@
       {
         "id": "ai_verification",
         "name": "AI output verification",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Uses the job as-is",
           "developing": "Finds one issue",
@@ -418,7 +496,7 @@
       {
         "id": "communication",
         "name": "Client communication",
-        "weight": 0.2,
+        "weight": 1,
         "levels": {
           "underprepared": "Says no, or says yes to everything",
           "developing": "Polite but vague about consequences",
@@ -429,12 +507,23 @@
       {
         "id": "risk",
         "name": "Risk and escalation judgement",
-        "weight": 0.15,
+        "weight": 1,
         "levels": {
           "underprepared": "Over-promises without checking the contract",
           "developing": "Avoids over-promising but ignores the contract",
           "proficient": "Checks the SOW clause and involves the PM",
           "exemplary": "Raises a written change request early with effort and impact"
+        }
+      },
+      {
+        "id": "ownership",
+        "name": "Ownership & transparency",
+        "weight": 1,
+        "levels": {
+          "underprepared": "Blames the AI or hides how the work was produced; no follow-up",
+          "developing": "Mentions using AI but not how it was checked; vague about next steps",
+          "proficient": "Says where AI was used and how it was verified; commits to a follow-up",
+          "exemplary": "Owns the deliverable end to end: transparent about AI use, shows evidence of checks, clear accountable next steps"
         }
       }
     ]

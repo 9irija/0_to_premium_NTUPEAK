@@ -5,7 +5,7 @@ import { DemoBanner } from "@/components/shell/demo-banner";
 import { Tour } from "@/components/shell/tour";
 
 export const metadata: Metadata = {
-  title: "0 to Premium · AI Flight Simulator for fresher onboarding",
+  title: "0 to Premium · AI Simulator for fresher onboarding",
   description:
     "Evidence-based readiness for freshers: AI client simulations, evidence packs and Time to First Accepted Deliverable.",
 };

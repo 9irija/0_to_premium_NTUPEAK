@@ -15,7 +15,7 @@ export default async function LoginPage() {
         </p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">0 to Premium</h1>
         <p className="mt-3 text-lg text-ink-muted">
-          An AI flight simulator that replaces <em>time served</em> with <em>evidence</em>, so freshers reach
+          An AI simulator that replaces <em>time served</em> with <em>evidence</em>, so freshers reach
           their first accepted customer deliverable sooner, without lowering quality.
         </p>
         <ul className="mt-6 space-y-2 text-sm text-ink-muted">
