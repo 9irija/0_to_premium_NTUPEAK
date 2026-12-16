@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { businessRules } from "@/lib/domain/config";
 import {
   finalise,
+  gradeFor,
   hasConsecutiveLowGrades,
   passes,
   scoreToGrade,
   scoreToLevel,
+  toMarks,
   weightedOverall,
   type CompetencyResult,
 } from "@/lib/domain/grading";
@@ -20,8 +22,18 @@ describe("business rules config", () => {
       ["D", 0],
     ]);
   });
-  it("Stage B pass rule: > 75 and no Underprepared", () => {
-    expect(businessRules.stageBPass).toEqual({ minOverallExclusive: 75, forbiddenLevel: "Underprepared" });
+  it("Stage B pass rule: grade B or better (≥ 72%, the bottom of the B band) and no Underprepared", () => {
+    expect(businessRules.stageBPass).toEqual({
+      minOverall: 72,
+      forbiddenLevel: "Underprepared",
+      gradeCapIfForbidden: "C",
+    });
+    expect(businessRules.gradeBands.find((b) => b.grade === "B")!.min).toBe(
+      businessRules.stageBPass.minOverall,
+    );
+  });
+  it("rubrics are marked out of 240", () => {
+    expect(businessRules.rubricTotalMarks).toBe(240);
   });
 });
 
@@ -66,9 +78,31 @@ describe("weightedOverall and passes", () => {
     ).toBe(75);
     expect(weightedOverall([])).toBe(0);
   });
-  it("needs strictly more than 75", () => {
-    expect(passes(75, [{ level: "Proficient" }])).toBe(false);
-    expect(passes(75.1, [{ level: "Proficient" }])).toBe(true);
+  it("a B passes: 72% is enough, 71.9% is not", () => {
+    expect(passes(72, [{ level: "Proficient" }])).toBe(true);
+    expect(passes(71.9, [{ level: "Developing" }])).toBe(false);
+  });
+  it("grade and pass always agree: B or better passes, C or worse fails", () => {
+    const cases: [number, { level: "Proficient" | "Underprepared" | "Exemplary" }[]][] = [
+      [100, [{ level: "Exemplary" }]],
+      [93, [{ level: "Exemplary" }, { level: "Underprepared" }]],
+      [80, [{ level: "Proficient" }]],
+      [72, [{ level: "Proficient" }]],
+      [71, [{ level: "Proficient" }]],
+      [40, [{ level: "Underprepared" }]],
+    ];
+    for (const [overall, comps] of cases)
+      expect(passes(overall, comps)).toBe(["A+", "A", "B"].includes(gradeFor(overall, comps)));
+  });
+  it("an Underprepared competency caps the grade at C", () => {
+    expect(gradeFor(95, [{ level: "Exemplary" }, { level: "Underprepared" }])).toBe("C");
+    expect(gradeFor(40, [{ level: "Underprepared" }])).toBe("D");
+    expect(gradeFor(95, [{ level: "Exemplary" }])).toBe("A+");
+  });
+  it("converts percentages to marks out of 240", () => {
+    expect(toMarks(100)).toBe(240);
+    expect(toMarks(72)).toBe(172.8);
+    expect(toMarks(50, 0.3)).toBe(36);
   });
   it("fails with any Underprepared competency even when the overall is high", () => {
     expect(passes(90, [{ level: "Exemplary" }, { level: "Underprepared" }])).toBe(false);

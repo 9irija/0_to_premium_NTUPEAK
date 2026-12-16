@@ -55,10 +55,23 @@ export const businessRules = {
     { level: "Underprepared" as RubricLevel, min: 0 },
   ],
 
-  /** Stage B pass rule: overall score strictly above 75% and no competency "Underprepared". */
-  stageBPass: { minOverallExclusive: 75, forbiddenLevel: "Underprepared" as RubricLevel },
+  /** Every rubric is marked out of 240; scores are kept as percentages (marks / 240). */
+  rubricTotalMarks: 240,
+  /**
+   * Pass rule: grade B or better. That means at least 72% (172.8 of 240 marks) and no competency
+   * "Underprepared". An Underprepared competency caps the grade at C, so grade and pass always agree.
+   */
+  stageBPass: {
+    minOverall: 72,
+    forbiddenLevel: "Underprepared" as RubricLevel,
+    gradeCapIfForbidden: "C",
+  },
   /** Stage A viva uses the same rule. */
-  vivaPass: { minOverallExclusive: 75, forbiddenLevel: "Underprepared" as RubricLevel },
+  vivaPass: {
+    minOverall: 72,
+    forbiddenLevel: "Underprepared" as RubricLevel,
+    gradeCapIfForbidden: "C",
+  },
   /** Viva length: one question per topic, plus adaptive follow-ups. */
   viva: {
     topics: ["Company policy", "Core concepts", "AI literacy", "Soft skills"],

@@ -14,7 +14,7 @@ import type { Prisma, Stage, TaskType } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { resetLLM } from "@/lib/ai/llm";
 import { setCourseEmbedding, setFeedbackEmbedding } from "@/lib/ai/retrieval";
-import { STAGES, type StageId } from "@/lib/domain/config";
+import { businessRules, STAGES, type StageId } from "@/lib/domain/config";
 import { finalise, scoreToLevel, type CompetencyResult } from "@/lib/domain/grading";
 import { computeTfad } from "@/lib/domain/tfad";
 import { loadScenarioFiles } from "@/lib/scenarios/load";
@@ -84,7 +84,7 @@ function vivaCompetencies(target: number): CompetencyResult[] {
         rationale: "Synthetic historical viva (seed data).",
       };
     }),
-    { minOverallExclusive: 75, forbiddenLevel: "Underprepared" },
+    businessRules.stageBPass,
   ).competencies;
 }
 
@@ -152,7 +152,7 @@ async function createJudgement(data: {
   panel?: unknown;
   rule?: "viva";
 }) {
-  const f = finalise(data.comps, { minOverallExclusive: 75, forbiddenLevel: "Underprepared" });
+  const f = finalise(data.comps, businessRules.stageBPass);
   return prisma.judgement.create({
     data: {
       userId: data.userId,

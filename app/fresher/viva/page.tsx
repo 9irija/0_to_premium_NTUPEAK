@@ -27,8 +27,10 @@ export default async function VivaPage() {
         <CardHeader>
           <CardTitle>{active ? "Continue your viva" : "Start a viva"}</CardTitle>
           <CardDescription>
-            Topics: {businessRules.viva.topics.join(", ")}. Pass: score above{" "}
-            {businessRules.vivaPass.minOverallExclusive} with no topic rated Underprepared.
+            Topics: {businessRules.viva.topics.join(", ")}. Pass: grade B or better, i.e. at least{" "}
+            {businessRules.vivaPass.minOverall}% (
+            {(businessRules.vivaPass.minOverall / 100) * businessRules.rubricTotalMarks} of{" "}
+            {businessRules.rubricTotalMarks} marks) with no topic rated Underprepared.
           </CardDescription>
         </CardHeader>
         <CardContent>

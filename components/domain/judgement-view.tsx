@@ -1,4 +1,5 @@
-import type { CompetencyResult } from "@/lib/domain/grading";
+import { scoreToGrade, toMarks, type CompetencyResult } from "@/lib/domain/grading";
+import { businessRules } from "@/lib/domain/config";
 import type { DeterministicResult } from "@/lib/scenarios/engine";
 import type { Scenario } from "@/lib/scenarios/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,13 +32,19 @@ export interface JudgementData {
 }
 
 export function JudgementSummary({ j }: { j: JudgementData }) {
+  const total = businessRules.rubricTotalMarks;
+  const weightSum = j.competencies.reduce((sum, c) => sum + c.weight, 0) || 1;
+  const capped = scoreToGrade(j.overallScore) !== j.grade;
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-xl border border-line bg-white p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Overall</p>
           <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="overall-score">
-            {j.overallScore}
+            {j.overallScore}%
+          </p>
+          <p className="text-xs text-ink-muted tabular-nums" data-testid="overall-marks">
+            {toMarks(j.overallScore)} / {total} marks
           </p>
           {j.overridden && j.originalOverall !== j.overallScore && (
             <p className="text-xs text-ink-muted">Judge: {j.originalOverall}</p>
@@ -48,13 +55,22 @@ export function JudgementSummary({ j }: { j: JudgementData }) {
           <p className="mt-1">
             <GradeBadge grade={j.grade} />
           </p>
+          {capped && (
+            <p className="mt-1 text-xs text-ink-muted">
+              Capped at {j.grade}: a competency is Underprepared (score alone: {scoreToGrade(j.overallScore)}
+              ).
+            </p>
+          )}
         </div>
         <div className="rounded-xl border border-line bg-white p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Pass rule</p>
           <p className="mt-1.5">
             <StatusPill ok={j.passed} okLabel="Passed" noLabel="Not passed" />
           </p>
-          <p className="mt-1 text-xs text-ink-muted">&gt; 75 overall and no competency Underprepared</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            Grade B or better: at least {businessRules.stageBPass.minOverall}% (
+            {toMarks(businessRules.stageBPass.minOverall)} / {total} marks) and no competency Underprepared
+          </p>
         </div>
         <div className="rounded-xl border border-line bg-white p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Judge</p>
@@ -88,12 +104,18 @@ export function JudgementSummary({ j }: { j: JudgementData }) {
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle>{c.name}</CardTitle>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-semibold tabular-nums">{c.score}</span>
+                    <span className="text-lg font-semibold tabular-nums">
+                      {toMarks(c.score, c.weight / weightSum)}
+                      <span className="text-sm font-normal text-ink-muted">
+                        {" "}
+                        / {toMarks(100, c.weight / weightSum)}
+                      </span>
+                    </span>
                     <LevelBadge level={c.level} />
                   </div>
                 </div>
                 <CardDescription>
-                  Weight {c.weight}
+                  {c.score}% · weight {Math.round((c.weight / weightSum) * 100)}%
                   {original && original.score !== c.score
                     ? ` · judge originally scored ${original.score}`
                     : ""}

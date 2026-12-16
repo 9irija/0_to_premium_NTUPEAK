@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { businessRules } from "@/lib/domain/config";
-import { clampScore, finalise, passes, scoreToGrade, type CompetencyResult } from "@/lib/domain/grading";
+import { clampScore, finalise, passes, gradeFor, type CompetencyResult } from "@/lib/domain/grading";
 import { audit } from "./audit";
 
 export class OverrideError extends Error {}
@@ -48,7 +48,7 @@ export async function overrideScore(
     next = {
       competencies: comps,
       overall,
-      grade: scoreToGrade(overall),
+      grade: gradeFor(overall, comps, rule),
       passed: passes(overall, comps, rule),
     };
   }
