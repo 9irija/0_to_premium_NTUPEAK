@@ -21,3 +21,7 @@ CLAUDE.local.md
 
 # Private notes (links), never pushed
 MY_LINKS.md
+
+.vercel
+.env*
+!.env.example

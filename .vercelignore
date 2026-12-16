@@ -1,0 +1,16 @@
+# Never upload secrets, local data or build output
+.env
+.env.*
+!.env.example
+.neon
+.pglite
+.next
+.next-*
+node_modules
+coverage
+playwright-report
+test-results
+MY_LINKS.md
+docs/*claude_code_prompt*.md
+.claude
+CLAUDE.md
