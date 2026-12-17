@@ -31,15 +31,20 @@ export default async function MentorDashboard() {
       </div>
       <Card data-testid="mentor-examples">
         <CardHeader>
-          <CardTitle>Example freshers: what good and weak look like</CardTitle>
+          <CardTitle>Calibrate your reviews</CardTitle>
           <CardDescription>
-            Same B1 brief, two very different sessions. Open the transcript and the judges&apos; quoted
-            evidence for each, to calibrate your own reviews.
+            Two freshers worked on the same B1 brief and got very different results. Read the transcripts and
+            the judges&apos; quoted evidence before you review your own freshers.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-good/30 bg-good-bg p-3 text-sm">
-            <p className="font-semibold text-good">Strong example · Linh</p>
+          <div className="rounded-lg border border-line p-3 text-sm">
+            <p className="flex items-center justify-between gap-2 font-semibold">
+              Linh{" "}
+              <span className="rounded-full bg-good-bg px-2 py-0.5 text-xs font-medium text-good">
+                B1 · A+
+              </span>
+            </p>
             <p className="mt-1 text-ink-muted">
               Clarifies before building, finds the hidden access requirement, reviews the AI code and
               escalates before anything risky.
@@ -48,16 +53,19 @@ export default async function MentorDashboard() {
               Open Linh&apos;s profile
             </Link>
           </div>
-          <div className="rounded-lg border border-bad/30 bg-bad-bg p-3 text-sm">
-            <p className="font-semibold text-bad">Negative example · Tuan</p>
+          <div className="rounded-lg border border-line p-3 text-sm">
+            <p className="flex items-center justify-between gap-2 font-semibold">
+              Tuan{" "}
+              <span className="rounded-full bg-bad-bg px-2 py-0.5 text-xs font-medium text-bad">B1 · D</span>
+            </p>
             <p className="mt-1 text-ink-muted">
-              Guesses instead of asking, puts customer data into a public AI, trusts the AI code because
-              &ldquo;it compiled&rdquo;, deploys without a reviewer and blames &ldquo;the AI&rdquo;. The
-              opposite of what customers expect: same quality, security, accountability, transparency.
+              Builds on guesses instead of asking, pastes customer data into a public AI tool, trusts the AI
+              code because &ldquo;it compiled&rdquo;, deploys without a reviewer and blames the AI when it
+              breaks.
             </p>
             <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <Link className="text-brand-600 underline" href="/mentor/demo-tuan" data-testid="example-tuan">
-                Open Tuan&apos;s failed B1 session
+                Open Tuan&apos;s B1 session
               </Link>
               <Link className="text-brand-600 underline" href="/mentor/demo-tuan?view=profile">
                 Tuan&apos;s profile

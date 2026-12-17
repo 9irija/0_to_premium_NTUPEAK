@@ -12,6 +12,7 @@ import { CompetencyRadar } from "@/components/charts/competency-radar";
 import { ChecklistView, StageTrack } from "@/components/domain/readiness";
 import { buttonVariants } from "@/components/ui/button";
 import { fmtDate } from "@/lib/utils";
+import { workingDaysBetween } from "@/lib/domain/tfad";
 
 export default async function FresherDashboard() {
   const user = await requirePageRole("FRESHER");
@@ -61,9 +62,17 @@ export default async function FresherDashboard() {
           sub={`Since ${fmtDate(me.stageEnteredAt)}`}
         />
         <Stat
-          label="Working days to first accepted client work"
-          value={me.tfadDays !== null ? `${me.tfadDays} days` : "Not yet"}
-          sub="Mon–Fri from your start date until a client accepts your first real task"
+          label="Time at FPT"
+          value={
+            me.startDate
+              ? `${workingDaysBetween(me.startDate, new Date())} working days`
+              : "Start date not set"
+          }
+          sub={
+            me.tfadDays !== null
+              ? `First client-accepted work after ${me.tfadDays} working days`
+              : "No client-accepted work yet"
+          }
         />
         <Stat
           label="Simulator sessions"
@@ -96,7 +105,12 @@ export default async function FresherDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Next: {r.next ? STAGE_LABELS[r.next] : "You are customer-ready"}</CardTitle>
-            <CardDescription>Rules plus mentor approval. Status updates live.</CardDescription>
+            <CardDescription>
+              Rules plus mentor approval. Status updates live.{" "}
+              <Link className="underline" href="/fresher/readiness">
+                Full detail in C · Readiness
+              </Link>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {r.criteria.length ? (

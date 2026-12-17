@@ -9,7 +9,7 @@ export default async function ReadinessPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Readiness"
-        description="Where you are in the programme, what each stage checks, how many working days it took to deliver accepted client work, and your Stage C record."
+        description="The full detail behind your progress: every rule for the next stage, the customer-ready checklist, your time at FPT, and your Stage C client tasks. Your dashboard shows the summary."
       />
       <ReadinessPanel userId={user.id} />
       <StageCTable userId={user.id} viewer="FRESHER" />

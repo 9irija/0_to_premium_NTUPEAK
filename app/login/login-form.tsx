@@ -39,7 +39,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
                   ["FRESHER", "Linh · Fresher"],
                   ["MENTOR", "Minh · Mentor"],
                   ["ADMIN", "Admin · PM"],
-                  ["STRUGGLING", "Tuan · Struggling fresher"],
+                  ["STRUGGLING", "Tuan · Fresher needing support"],
                 ] as const
               ).map(([role, label]) => (
                 <Button

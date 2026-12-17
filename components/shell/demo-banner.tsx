@@ -25,7 +25,7 @@ export function DemoBanner({ role }: { role: Role | null }) {
             <button
               key={r}
               disabled={pending || ((r === "MENTOR" || r === "ADMIN") && r === role)}
-              title={r === "STRUGGLING" ? "Negative example: a struggling fresher" : undefined}
+              title={r === "STRUGGLING" ? "Tuan: a fresher who needs support" : undefined}
               onClick={() =>
                 start(async () => {
                   const res = await demoLoginAction(r);

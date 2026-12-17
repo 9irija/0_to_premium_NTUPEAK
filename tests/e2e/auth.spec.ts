@@ -44,7 +44,7 @@ test("one-click demo buttons sign in, including the struggling fresher", async (
   }
 });
 
-test("mentor sees the negative example: Tuan's failed B1 session with its transcript", async ({ page }) => {
+test("mentor calibration card opens Tuan's B1 session with its transcript", async ({ page }) => {
   await loginAs(page, "mentor");
   await expect(page.getByTestId("mentor-examples")).toBeVisible();
   await page.getByTestId("example-tuan").click();

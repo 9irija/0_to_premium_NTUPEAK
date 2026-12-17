@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, Stat } from "@/components/ui/feedback";
 import { ChecklistView, StageTrack } from "./readiness";
 import { fmtDate } from "@/lib/utils";
+import { workingDaysBetween } from "@/lib/domain/tfad";
 
 /** Readiness gate, customer-ready definition and working days to first accepted client work for one fresher (shared by fresher and mentor views). */
 export async function ReadinessPanel({
@@ -72,12 +73,16 @@ export async function ReadinessPanel({
           sub={`Since ${fmtDate(u.stageEnteredAt)}`}
         />
         <Stat
-          label="Working days to first accepted client work"
-          value={u.tfadDays !== null ? `${u.tfadDays} working days` : "Not reached yet"}
+          label="Time at FPT"
+          value={
+            u.startDate
+              ? `${workingDaysBetween(u.startDate, new Date())} working days so far`
+              : "Start date not set"
+          }
           sub={
-            tfadTask
-              ? `From your start date (${fmtDate(u.startDate)}) to ${fmtDate(tfadTask.deliveredDate)}, when "${tfadTask.title}" was accepted by the client.`
-              : `Counting from your start date (${fmtDate(u.startDate)}). It stops when the client accepts your first real piece of work.`
+            tfadTask && u.tfadDays !== null
+              ? `Joined ${fmtDate(u.startDate)}. First client-accepted work after ${u.tfadDays} working days ("${tfadTask.title}", ${fmtDate(tfadTask.deliveredDate)}).`
+              : `Joined ${fmtDate(u.startDate)}. No client-accepted work yet.`
           }
         />
         <Stat
@@ -135,10 +140,10 @@ export async function ReadinessPanel({
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>How the working-day count works</CardTitle>
+          <CardTitle>Time at FPT before your first accepted client work</CardTitle>
           <CardDescription>
-            This number answers one question: how long after joining did you deliver real work that a client
-            accepted?
+            How long after joining FPT did you deliver real work that a client accepted? This is the main
+            measure of the programme.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
