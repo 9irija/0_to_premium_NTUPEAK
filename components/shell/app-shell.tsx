@@ -11,8 +11,8 @@ const NAV: Record<SessionUser["role"], NavItem[]> = {
     { href: "/fresher/training", label: "A · Training" },
     { href: "/fresher/viva", label: "A · Viva" },
     { href: "/fresher/simulator", label: "B · AI Simulator" },
-    { href: "/fresher/evidence", label: "B · Evidence packs" },
-    { href: "/fresher/readiness", label: "C · Readiness" },
+    { href: "/fresher/evidence", label: "C · Evidence packs" },
+    { href: "/fresher/readiness", label: "Readiness" },
     { href: "/fresher/feedback", label: "Alumni feedback" },
   ],
   MENTOR: [

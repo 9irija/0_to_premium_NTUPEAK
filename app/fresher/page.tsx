@@ -108,7 +108,7 @@ export default async function FresherDashboard() {
             <CardDescription>
               Rules plus mentor approval. Status updates live.{" "}
               <Link className="underline" href="/fresher/readiness">
-                Full detail in C · Readiness
+                Full detail on the Readiness page
               </Link>
             </CardDescription>
           </CardHeader>
